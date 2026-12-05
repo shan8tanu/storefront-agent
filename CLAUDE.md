@@ -1,6 +1,6 @@
 # Storefront Agent: context for Claude Code
 
-Read this first, then PLAN.md (the full spec: architecture, schema, tool specs, PDP design, phase prompts in section 11). Upcoming work is in NEXT_PROMPTS.md, run in order.
+Read this first, then PLAN.md (the full spec: architecture, schema, tool specs, PDP design).
 This file carries over decisions and verified facts from the planning conversation, plus phases 1–5 that were built with Cursor.
 
 ## What this is
@@ -40,7 +40,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | Trim showcase pages | Kaapi Club 8 to 7 sections (gallery strip removed), Aanch 9 to 7 (gallery strip and comparison removed); both re-locked |
 | Next 5: MCP Apps product card | Done, deployed, verified with a minimal MCP Apps host in the browser (real resource + real get_product result, official App client): renders with brand colours and font, chips swap price and image, both buttons send ui/open-link (product page with ?variant=). Not seen inside Claude itself (custom-connector UI depends on the org); text fallback unchanged. 93 tests |
 | Next 6: Audit and eval scripts | Done. `npm run audit`: 4 of 4 pages pass (sections counted as rendered); finding: /img/ section images are full size (~1 MB each). `npm run eval:agent` built and checked (`--dry-run` reaches /mcp and finds the archive credentials) but NOT run: no ANTHROPIC_API_KEY here, and the archive path is untested. New read-only `get_pdp` tool. 97 tests |
-| Repo cleanup (Dec 5) | NEXT_PROMPTS.md has a status line per prompt; stale samples/ removed (test fixture now test/fixtures/brand.oonu.json); .cursor/ untracked; dead PLAYBOOK constant removed; PLAN.md layout, AGENTS.md, README Next refreshed; finished backlog and review sections condensed into "Open" and "Security review" |
+| Repo cleanup (Dec 5) | Prompt files removed (NEXT_PROMPTS.md, PLAN.md section 11; still in git history); owner checklist moved to Open below; stale samples/ removed (test fixture now test/fixtures/brand.oonu.json); .cursor/ untracked; dead PLAYBOOK constant removed; PLAN.md layout, AGENTS.md, README Next refreshed; finished backlog and review sections condensed into "Open" and "Security review" |
 
 ## Commands (Windows, PowerShell; repo at C:\Users\shant\Downloads\brandforge)
 - `npm run dev` (wrangler dev; KV, R2 and AI bindings are `remote: true` → local runs read/write PRODUCTION storage)
@@ -84,7 +84,13 @@ The owner wants to understand everything built (they'll explain it in an intervi
 - Mobile-first, accessible, checked at 375px and 1280px.
 
 ## Open
-- Demo: record a run in Claude creating 2 brands in different categories end to end (research, brand, images, products, PDP, checkout). The owner's other manual steps are at the end of NEXT_PROMPTS.md.
+- Owner's manual steps:
+  1. In Claude: remove the old connector, add https://storefront-agent.msc-test.workers.dev/mcp as "Storefront Agent".
+  2. Test both modes in new chats: "Help me create a skincare brand for men in their 20s" (should start guided) and "Just build me a premium tea brand, surprise me" (should run through). Check whether the MCP Apps product card shows.
+  3. Second-account test: add the connector from a different Claude account and run one brief.
+  4. Record the demo (3 to 5 minutes): brief, live run, checkout and order in Shopify admin, quick tour of the showcase brands.
+  5. Send: landing page link, connector URL, repo (https://github.com/shan8tanu/storefront-agent, public), demo video, test card "1", and the note that "Continue shopping" lands on the dev store password page.
+  6. After submission: delete the legacy redirect worker (`npx wrangler delete --config legacy-redirect/wrangler.jsonc`); rotate the Shopify client secret.
 - Not yet run: `npm run eval:agent` (needs ANTHROPIC_API_KEY); its archive step is untested.
 - Audit finding left open on purpose: PDP section images are served from /img/ at full size (about 1 MB each). Fix: resized variants via the IMAGE_TRANSFORMS binding plus a srcset in the section templates.
 - The showcase brands predate `Brand.rationale`, so their style guides show references but no decision trail.
