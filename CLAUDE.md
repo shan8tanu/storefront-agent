@@ -13,7 +13,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 ## Live
 - Worker: https://brandforge.msc-test.workers.dev   (MCP endpoint: /mcp, authless by design)
 - Sample brands: /b/kaapi-club/p/chikmagalur-chaos-blend · /b/thaila/p/campus-sling · /b/oonu/p/dhauladhar-crewneck (+ /style for each, /b/<brand> shop)
-- Test brand: /b/test/p/monsoon-malabar-medium-roast-1 (internal; uses Kaapi stand-in images)
+- Test brand removed: KV `brand:test`, its PDP config and the `brands:index` entry are deleted. Both Shopify products (`monsoon-malabar-medium-roast`, `monsoon-malabar-medium-roast-1`) are ARCHIVED.
 - Shopify dev store: msc-test-sj.myshopify.com (currency INR, Bogus Gateway on: card number 1 = success)
 - Connector already added in the owner's Claude as "Msc-test MCP" (rename to Brand Forge optional)
 
@@ -27,7 +27,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | 4 Brand system, 10 section types, style guide, 3 brands | Done, committed |
 | 5 Image generation (Workers AI FLUX.2 klein 9B, R2, quota, set_product_images, icon enum) | Done, deployed, committed |
 | 6 research_brands | Done, deployed, verified (gullylabs / justpour / bluetokai; localhost rejected) |
-| 7 Playbook prompt, instructions, E2E in Claude, README, demo | **Next** (PLAN.md Prompt 7 + backlog below) |
+| 7 Playbook, variant images, README | Done, deployed. Playbook on /mcp; Oonu and Thaila colour swap verified in the browser. Cold Claude run + recorded demo still open |
 
 ## Commands (Windows, PowerShell; repo at C:\Users\shant\Downloads\brandforge)
 - `npm run dev` (wrangler dev; KV, R2 and AI bindings are `remote: true` → local runs read/write PRODUCTION storage)
@@ -41,7 +41,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 - **Shopify Admin auth**: Dev Dashboard app + client credentials grant (legacy admin custom apps can't be created since Jan 2026). Token lasts ~24h, cached in KV `shopify:admin_token`. Scopes: write_products, write_publications, write_files (write implies read).
 - API version 2026-10 works. Headless publication id is in `SHOPIFY_PUBLICATION_ID` var. `Publication.name` is deprecated; use `catalog.title`.
 - **Storefront search needs quoted values**: `tag:"brand:<id>"` or `vendor:"Name"`. Unquoted `tag:brand:x` returns nothing.
-- **Checkout**: dev stores can't remove their password. Always append `channel=headless-storefronts` to checkoutUrl (verified: avoids the password page). After an order, Shopify's "Continue shopping" goes to the password-protected Online Store — known limitation, document it in README; not fixable on a dev store.
+- **Checkout**: dev stores can't remove their password. Always append `channel=headless-storefronts` to checkoutUrl (verified: avoids the password page). After an order, Shopify's "Continue shopping" goes to the password-protected Online Store — documented in README; not fixable on a dev store.
 - **Checkout locale**: Storefront cart + product queries use `@inContext(country: IN, language: EN)` and cartCreate sets `buyerIdentity.countryCode: IN` (verified: checkout URL `/en-in`, ₹ prices, English UI).
 - **Workers AI**: account upgraded to **Workers Paid** (Dec 5), so generation is no longer capped by the 10k-neuron free allowance. fal.ai (`IMAGE_PROVIDER=fal` + `FAL_KEY`, FLUX.2 pro) remains an optional quality upgrade. One brand needs ~8–12 images.
 - Cost guard: 40 images/brand/day, 150/day total (KV counters). Reference images are restricted to own /img/ URLs and cdn.shopify.com (SSRF guard) — keep that pattern for any URL-fetching tool.
@@ -58,11 +58,11 @@ The owner wants to understand everything built (they'll explain it in an intervi
 
 ## Backlog (from reviews; do alongside Phase 6/7)
 1. ~~**@inContext(country: IN, language: EN)**~~ Done (commit `Checkout locale: inContext IN/EN`).
-2. **Variant ↔ image mismatch**: Oonu's default variant is Oatmeal but the main image is a rust sweater. Either generate one packshot per colour and attach to variants (productVariantAppendMedia), so selecting a colour swaps the image, or make the default variant match the main image. Teach the playbook to do this for colour options.
-3. label_text printed the brand name twice on Thaila's bag (flap and strap): ask for it "once, small".
-4. Playbook rule: benefits section must not repeat the trust points (Kaapi Club repeats two).
-5. Test brand: regenerate its images (quota no longer an issue), or delete it (KV brand, pdp config, brands:index) and archive its Shopify products. Two test products exist (`monsoon-malabar-medium-roast` and `-1`).
-6. README (PLAN.md section 10) incl. known limitations: continue-shopping password page, one store, authless endpoint, Workers AI quota.
+2. ~~**Variant ↔ image mismatch**~~ Done. `set_variant_images` attaches one packshot per colour. Oonu (Oatmeal / Rust / Pine) and Thaila (Tan / Espresso / Olive) swap the gallery on the live PDPs, including first paint and 375px. The playbook tells Claude to do this for a Colour option.
+3. ~~**label_text printed twice**~~ Done in the prompt builder: the brand name appears exactly once, small, on the main label only. New Thaila Espresso and Olive packshots follow that. The original Tan packshot was not regenerated.
+4. ~~**Benefits must not repeat trust points**~~ Playbook step 8 says so. Kaapi Club's existing page still repeats two until an `update_pdp`.
+5. ~~**Test brand**~~ Deleted from KV (brand, PDP config, `brands:index`). Both Shopify products archived.
+6. ~~**README**~~ Done (`README.md`).
 7. Demo: record a run in Claude creating 2 brands in different categories end to end (research → brand → images → products → PDP → checkout).
 
 ## Working style with the owner
