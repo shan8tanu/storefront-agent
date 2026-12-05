@@ -29,14 +29,14 @@ app.get("/", (c) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Brand Forge</title>
+  <title>Storefront Agent</title>
   <style>
     body { font: 16px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1.25rem; color: #1a1a1a; }
     code { background: #f2f2f2; padding: 0.15em 0.4em; border-radius: 4px; }
   </style>
 </head>
 <body>
-  <h1>Brand Forge</h1>
+  <h1>Storefront Agent</h1>
   <p>An MCP server that lets Claude act as a brand-building agent: research a category, invent a brand and its design system, create products in Shopify, and publish a shoppable product page.</p>
   <p>MCP endpoint (Streamable HTTP, no auth): <code>${mcpUrl}</code></p>
 </body>

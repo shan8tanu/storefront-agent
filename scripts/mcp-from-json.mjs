@@ -2,7 +2,7 @@
 /** Call an MCP tool with args from a JSON file (PowerShell-safe). */
 import { readFileSync } from "node:fs";
 
-const BASE = process.env.MCP_URL || "https://brandforge.msc-test.workers.dev/mcp";
+const BASE = process.env.MCP_URL || "https://storefront-agent.msc-test.workers.dev/mcp";
 const [tool, file] = process.argv.slice(2);
 if (!tool || !file) {
   console.error("Usage: node scripts/mcp-from-json.mjs <tool> <args.json>");

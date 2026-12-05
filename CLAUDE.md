@@ -1,6 +1,6 @@
-# Brand Forge — context for Claude Code
+# Storefront Agent: context for Claude Code
 
-Read this first, then PLAN.md (the full spec: architecture, schema, tool specs, PDP design, phase prompts in section 11).
+Read this first, then PLAN.md (the full spec: architecture, schema, tool specs, PDP design, phase prompts in section 11). Upcoming work is in NEXT_PROMPTS.md, run in order.
 This file carries over decisions and verified facts from the planning conversation, plus phases 1–5 that were built with Cursor.
 
 ## What this is
@@ -11,11 +11,14 @@ An assignment for an AI builder role. Brief (verbatim intent): build an AI agent
 The owner wants to understand everything built (they'll explain it in an interview): explain the reasoning behind non-obvious choices, briefly, as you go.
 
 ## Live
-- Worker: https://brandforge.msc-test.workers.dev   (MCP endpoint: /mcp, authless by design)
-- Sample brands: /b/kaapi-club/p/chikmagalur-chaos-blend · /b/thaila/p/campus-sling · /b/oonu/p/dhauladhar-crewneck (+ /style for each, /b/<brand> shop)
+- Worker: https://storefront-agent.msc-test.workers.dev   (worker name `storefront-agent`; MCP endpoint: /mcp, authless by design)
+- Sample brands: /b/kaapi-club/p/chikmagalur-chaos-blend · /b/thaila/p/campus-sling · /b/oonu/p/dhauladhar-crewneck · /b/aanch/p/jolokia-45 (+ /style for each, /b/<brand> shop). kaapi-club, thaila and oonu are locked; aanch is NOT locked yet (Prompt 3 fixes its packaging, then locks it).
+- **Renamed from Brand Forge (Dec 5).** The old address https://brandforge.msc-test.workers.dev is now a redirect-only worker named `brandforge` (`legacy-redirect/`). Every path and query goes to the same place on the new host: 301 for GET/HEAD, 308 for other methods so POST /mcp keeps its body. Verified: old /b/... and /img/... links, and MCP initialize/tools/list through it. **Delete it after the assignment is submitted:** `npx wrangler delete --config legacy-redirect/wrangler.jsonc` (the old Shopify secrets are still attached to it until then).
+- Old resource names kept on purpose (renaming storage risks data loss): R2 bucket `brandforge-images`, KV namespace id `26d9384164c4428e99699c955840274f` (binding `BRANDS`), local folder `C:\Users\shant\Downloads\brandforge`.
+- Stored absolute URLs (21 image URLs in the 4 `pdp:*` keys) were rewritten to the new host with `node scripts/migrate-base-url.mjs` (dry run by default, `--apply` to write; it writes KV directly, so locked brands too). Brand records, `brands:index` and R2 held no absolute URLs: image URLs are built from `PUBLIC_BASE_URL` at read time.
 - Test brand removed: KV `brand:test`, its PDP config and the `brands:index` entry are deleted. Both Shopify products (`monsoon-malabar-medium-roast`, `monsoon-malabar-medium-roast-1`) are ARCHIVED.
 - Shopify dev store: msc-test-sj.myshopify.com (currency INR, Bogus Gateway on: card number 1 = success)
-- Connector already added in the owner's Claude as "Msc-test MCP" (rename to Brand Forge optional)
+- **Manual step (owner):** in Claude, remove the old "Msc-test MCP" connector and add https://storefront-agent.msc-test.workers.dev/mcp as "Storefront Agent". The old URL still works through the redirect, but don't rely on it.
 
 ## Status
 | Phase | State |
@@ -28,12 +31,14 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | 5 Image generation (Workers AI FLUX.2 klein 9B, R2, quota, set_product_images, icon enum) | Done, deployed, committed |
 | 6 research_brands | Done, deployed, verified (gullylabs / justpour / bluetokai; localhost rejected) |
 | 7 Playbook, variant images, README | Done, deployed. Playbook on /mcp; Oonu and Thaila colour swap verified in the browser. Cold Claude run + recorded demo still open |
+| Review fixes (8 findings) | Done, deployed, verified (see "Code review findings") |
+| Next 1: Rename to Storefront Agent | Done, deployed, verified: new worker + 3 secrets, KV URLs migrated, 4 PDPs and style guides 200, 145/145 PDP images 200, add to cart + checkout opens (en-in, headless channel), /mcp ping + tools/list (15 tools), old-host redirects |
 
 ## Commands (Windows, PowerShell; repo at C:\Users\shant\Downloads\brandforge)
 - `npm run dev` (wrangler dev; KV, R2 and AI bindings are `remote: true` → local runs read/write PRODUCTION storage)
 - `npm test` (vitest) · `npm run typecheck` · `npm run deploy` (runs tests first)
 - Showcase brands are locked: `node scripts/lock-brands.mjs [--unlock] kaapi-club thaila oonu` before editing them over MCP.
-- Secrets: `"value" | npx wrangler secret put NAME` (piping avoids PowerShell prompt issues). Set in prod: SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET, SHOPIFY_STOREFRONT_TOKEN. Non-secrets are `vars` in wrangler.jsonc.
+- Secrets: `"value" | npx wrangler secret put NAME` (piping avoids PowerShell prompt issues). Set on `storefront-agent`: SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET, SHOPIFY_STOREFRONT_TOKEN. Secrets don't carry over when a worker is renamed. Non-secrets are `vars` in wrangler.jsonc.
 - Test tools: `npx @modelcontextprotocol/inspector` (web UI) or CLI mode. PowerShell 5.1 mangles quoted JSON args: put inputs in samples/*.json files.
 - Never print or commit `.dev.vars`.
 

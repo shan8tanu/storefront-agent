@@ -1,4 +1,4 @@
-// Brand Forge storefront script: cart (Shopify Storefront API, public token) + product page UI.
+// Storefront Agent storefront script: cart (Shopify Storefront API, public token) + product page UI.
 // Plain browser JS, served as-is at /assets/cart.js. No build step.
 (() => {
   "use strict";

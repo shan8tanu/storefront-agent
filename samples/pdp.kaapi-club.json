@@ -94,7 +94,7 @@
       "type": "feature_split",
       "heading": "Steel filter, zero drama",
       "body": "You don't need a scale, a gooseneck kettle or a barista course. Chaos Blend is roasted for the steel filter that's already in your kitchen.\n\nThick, chocolatey decoction that takes milk like a champ, every single morning.",
-      "image": "https://brandforge.msc-test.workers.dev/img/kaapi-club/58c635ba-0f2b-4961-b02d-ab69e40d76dc.jpg",
+      "image": "https://storefront-agent.msc-test.workers.dev/img/kaapi-club/58c635ba-0f2b-4961-b02d-ab69e40d76dc.jpg",
       "imageAlt": "Frothy filter coffee being poured from a height between a steel tumbler and davara",
       "imageSide": "right"
     },
@@ -145,10 +145,10 @@
       "type": "gallery_strip",
       "heading": "Kaapi, in the wild",
       "images": [
-        "https://brandforge.msc-test.workers.dev/img/kaapi-club/060dec39-d00b-46db-a4ed-1055bd365f18.jpg",
-        "https://brandforge.msc-test.workers.dev/img/kaapi-club/93f90eae-320c-41b8-947e-6a3172f722da.jpg",
-        "https://brandforge.msc-test.workers.dev/img/kaapi-club/265ef44d-0aa1-4f14-90ed-d6fee847e2ff.jpg",
-        "https://brandforge.msc-test.workers.dev/img/kaapi-club/5e6510cb-867a-473c-88fb-b5e8ad7a93d8.jpg"
+        "https://storefront-agent.msc-test.workers.dev/img/kaapi-club/060dec39-d00b-46db-a4ed-1055bd365f18.jpg",
+        "https://storefront-agent.msc-test.workers.dev/img/kaapi-club/93f90eae-320c-41b8-947e-6a3172f722da.jpg",
+        "https://storefront-agent.msc-test.workers.dev/img/kaapi-club/265ef44d-0aa1-4f14-90ed-d6fee847e2ff.jpg",
+        "https://storefront-agent.msc-test.workers.dev/img/kaapi-club/5e6510cb-867a-473c-88fb-b5e8ad7a93d8.jpg"
       ]
     },
     {

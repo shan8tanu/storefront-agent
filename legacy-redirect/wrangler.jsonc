@@ -1,0 +1,9 @@
+// Redirect-only worker on the old name. Deploy from the repo root:
+//   npx wrangler deploy --config legacy-redirect/wrangler.jsonc
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "brandforge",
+	"main": "index.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true
+}

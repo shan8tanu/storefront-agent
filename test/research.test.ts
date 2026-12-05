@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assertSafeUrl } from "../src/research/analyze";
 
-const own = ["brandforge.msc-test.workers.dev"];
+const own = ["storefront-agent.msc-test.workers.dev"];
 const reject = (url: string) => () => assertSafeUrl(url, own);
 
 describe("research host blocking (SSRF guard)", () => {
@@ -38,7 +38,7 @@ describe("research host blocking (SSRF guard)", () => {
   });
 
   it("rejects this server's own host and credentials in URLs", () => {
-    expect(reject("https://brandforge.msc-test.workers.dev/mcp")).toThrow(/own host/);
+    expect(reject("https://storefront-agent.msc-test.workers.dev/mcp")).toThrow(/own host/);
     expect(reject("https://user:pass@gullylabs.com/")).toThrow(/credentials/);
   });
 });

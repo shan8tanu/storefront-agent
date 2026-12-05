@@ -10,7 +10,7 @@ import { urlsFor } from "./urls";
 
 export function createMcpServer(env: Env, origin: string): McpServer {
   const server = new McpServer(
-    { name: "brandforge", version: "0.1.0" },
+    { name: "storefront-agent", version: "0.1.0" },
     { instructions: SERVER_INSTRUCTIONS },
   );
   const base = origin || env.PUBLIC_BASE_URL;
@@ -21,7 +21,7 @@ export function createMcpServer(env: Env, origin: string): McpServer {
     {
       title: "Ping",
       description:
-        "Health check. Returns 'pong' and the server's current time (ISO 8601, UTC). Use it to confirm the Brand Forge server is reachable.",
+        "Health check. Returns 'pong' and the server's current time (ISO 8601, UTC). Use it to confirm the Storefront Agent server is reachable.",
       annotations: { readOnlyHint: true },
     },
     async () => ({

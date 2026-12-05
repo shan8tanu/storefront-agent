@@ -7,7 +7,7 @@
       "type": "story",
       "heading": "Knitted in the Kullu valley",
       "body": "Our wool comes from flocks that graze the high meadows above Kullu every summer. It's washed, blended with merino for softness and knitted by hand in homes across the valley.\n\nEach Dhauladhar Crewneck takes around thirty hours to knit. When it's done, the knitter signs the label inside.",
-      "image": "https://brandforge.msc-test.workers.dev/img/oonu/2e9c72d5-2f18-480a-a2d1-33844e104c73.jpg",
+      "image": "https://storefront-agent.msc-test.workers.dev/img/oonu/2e9c72d5-2f18-480a-a2d1-33844e104c73.jpg",
       "imageAlt": "Sheep grazing on a high Himalayan meadow above the Kullu valley at golden hour"
     },
     {
@@ -101,10 +101,10 @@
       "type": "gallery_strip",
       "heading": "Up close",
       "images": [
-        "https://brandforge.msc-test.workers.dev/img/oonu/5945b8c3-cdef-4436-a7ed-5ff7ebdc75d9.jpg",
-        "https://brandforge.msc-test.workers.dev/img/oonu/426876c1-2c02-4460-b9d9-823af53ed534.jpg",
-        "https://brandforge.msc-test.workers.dev/img/oonu/72ac48f2-686e-4e1e-851f-5947bdee37b5.jpg",
-        "https://brandforge.msc-test.workers.dev/img/oonu/673b1a9f-280e-4633-b557-d963e274d80f.jpg"
+        "https://storefront-agent.msc-test.workers.dev/img/oonu/5945b8c3-cdef-4436-a7ed-5ff7ebdc75d9.jpg",
+        "https://storefront-agent.msc-test.workers.dev/img/oonu/426876c1-2c02-4460-b9d9-823af53ed534.jpg",
+        "https://storefront-agent.msc-test.workers.dev/img/oonu/72ac48f2-686e-4e1e-851f-5947bdee37b5.jpg",
+        "https://storefront-agent.msc-test.workers.dev/img/oonu/673b1a9f-280e-4633-b557-d963e274d80f.jpg"
       ]
     },
     {

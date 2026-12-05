@@ -1,4 +1,4 @@
-# Brand Forge — build plan
+# Storefront Agent: build plan
 
 An MCP server that lets Claude act as a brand-building agent: research a category, invent a brand and its design system, create real products in Shopify, and publish a working product page (PDP) with add to cart and checkout.
 
@@ -59,7 +59,7 @@ This file is the source of truth. Every Cursor prompt at the bottom says "read P
 > **Status: done and verified.** Admin token exchange, Storefront product read, cartCreate, and a Bogus Gateway test order all work. Values are in `.dev.vars`.
 
 ### Shopify
-1. Log in to the **Shopify Dev Dashboard** with your Partner account and create a **development store**. Name it something like `brandforge-demo`.
+1. Log in to the **Shopify Dev Dashboard** with your Partner account and create a **development store**. Name it something like `storefront-agent-demo`.
 2. In the store admin, go to **Settings → General → Store currency** and set it to INR (optional, but it matches the Indian D2C look).
 3. **Payments:** turn on the **Bogus Gateway** (test gateway). At checkout, card number `1` means success.
 4. **Store password:** dev stores are password-protected, and that can send checkout to the password page. Development stores can't remove the password ("password cannot be blank"), so the cart code always appends `channel=headless-storefronts` to the checkoutUrl. Fallback if checkout still asks: enter the store password once on that page (it's set in Online Store → Preferences) and share it with the reviewer. Our PDPs live on workers.dev, so the password never affects them.
@@ -94,7 +94,7 @@ SHOPIFY_STOREFRONT_TOKEN=...      # public token, also embedded in pages (that's
 SHOPIFY_API_VERSION=2026-10       # verified working
 SHOPIFY_PUBLICATION_ID=gid://shopify/Publication/...   # the Headless storefront's publication (already known)
 IMAGE_PROVIDER=workers-ai         # or fal
-PUBLIC_BASE_URL=https://brandforge.<you>.workers.dev
+PUBLIC_BASE_URL=https://storefront-agent.<you>.workers.dev
 FAL_KEY=...                       # optional, only if using fal.ai
 ```
 
@@ -103,7 +103,7 @@ FAL_KEY=...                       # optional, only if using fal.ai
 ## 4. Repo layout
 
 ```
-brandforge/
+storefront-agent/
   PLAN.md
   README.md
   wrangler.jsonc
