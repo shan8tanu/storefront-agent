@@ -25,9 +25,9 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | 2 Shopify admin + create_product/get_product | Done, committed |
 | 3 PDP + cart + checkout | Done, committed |
 | 4 Brand system, 10 section types, style guide, 3 brands | Done, committed |
-| 5 Image generation (Workers AI FLUX.2 klein 9B, R2, quota, set_product_images, icon enum) | Done + deployed, **NOT committed yet** — commit first |
-| 6 research_brands | **Next** (PLAN.md Prompt 6) |
-| 7 Playbook prompt, instructions, E2E in Claude, README, demo | After 6 (PLAN.md Prompt 7 + backlog below) |
+| 5 Image generation (Workers AI FLUX.2 klein 9B, R2, quota, set_product_images, icon enum) | Done + deployed; sample brand images live; commit with remaining Phase 5 files when ready |
+| 6 research_brands | Done, deployed, verified (gullylabs / justpour / bluetokai; localhost rejected) |
+| 7 Playbook prompt, instructions, E2E in Claude, README, demo | **Next** (PLAN.md Prompt 7 + backlog below) |
 
 ## Commands (Windows, PowerShell; repo at C:\Users\shant\Downloads\brandforge)
 - `npm run dev` (wrangler dev; KV, R2 and AI bindings are `remote: true` → local runs read/write PRODUCTION storage)
@@ -42,8 +42,8 @@ The owner wants to understand everything built (they'll explain it in an intervi
 - API version 2026-10 works. Headless publication id is in `SHOPIFY_PUBLICATION_ID` var. `Publication.name` is deprecated; use `catalog.title`.
 - **Storefront search needs quoted values**: `tag:"brand:<id>"` or `vendor:"Name"`. Unquoted `tag:brand:x` returns nothing.
 - **Checkout**: dev stores can't remove their password. Always append `channel=headless-storefronts` to checkoutUrl (verified: avoids the password page). After an order, Shopify's "Continue shopping" goes to the password-protected Online Store — known limitation, document it in README; not fixable on a dev store.
-- **Hindi text at checkout** ("मानक" = "Standard", the shipping rate name). Fix not yet applied in code: see backlog #1.
-- **Workers AI** free allowance is 10k neurons/day (~7 images at 1MP). It ran out during Phase 5. Owner is deciding on Workers Paid ($5/mo) vs fal.ai (`IMAGE_PROVIDER=fal` + `FAL_KEY`, FLUX.2 pro ~$0.03/img, already implemented). The demo needs a paid route: one brand needs ~8–12 images.
+- **Checkout locale**: Storefront cart + product queries use `@inContext(country: IN, language: EN)` and cartCreate sets `buyerIdentity.countryCode: IN` (verified: checkout URL `/en-in`, ₹ prices, English UI).
+- **Workers AI**: account upgraded to **Workers Paid** (Dec 5), so generation is no longer capped by the 10k-neuron free allowance. fal.ai (`IMAGE_PROVIDER=fal` + `FAL_KEY`, FLUX.2 pro) remains an optional quality upgrade. One brand needs ~8–12 images.
 - Cost guard: 40 images/brand/day, 150/day total (KV counters). Reference images are restricted to own /img/ URLs and cdn.shopify.com (SSRF guard) — keep that pattern for any URL-fetching tool.
 - Icons in benefits/trustPoints are a named enum (src/render/icons.ts), never emoji.
 - Contrast check: text/bg and onPrimary/primary must be >= 4.5:1 (create_brand rejects otherwise).
@@ -57,11 +57,11 @@ The owner wants to understand everything built (they'll explain it in an intervi
 - Mobile-first, accessible, checked at 375px and 1280px.
 
 ## Backlog (from reviews; do alongside Phase 6/7)
-1. **@inContext(country: IN, language: EN)** on every Storefront query/mutation in src/render/cart.js and src/shopify/storefront.ts, and `buyerIdentity: { countryCode: IN }` in cartCreate, so checkout is always English/INR.
+1. ~~**@inContext(country: IN, language: EN)**~~ Done (commit `Checkout locale: inContext IN/EN`).
 2. **Variant ↔ image mismatch**: Oonu's default variant is Oatmeal but the main image is a rust sweater. Either generate one packshot per colour and attach to variants (productVariantAppendMedia), so selecting a colour swaps the image, or make the default variant match the main image. Teach the playbook to do this for colour options.
 3. label_text printed the brand name twice on Thaila's bag (flap and strap): ask for it "once, small".
 4. Playbook rule: benefits section must not repeat the trust points (Kaapi Club repeats two).
-5. Test brand: regenerate its images once quota allows, or delete it (KV brand, pdp config, brands:index) and archive its Shopify products. Two test products exist (`monsoon-malabar-medium-roast` and `-1`).
+5. Test brand: regenerate its images (quota no longer an issue), or delete it (KV brand, pdp config, brands:index) and archive its Shopify products. Two test products exist (`monsoon-malabar-medium-roast` and `-1`).
 6. README (PLAN.md section 10) incl. known limitations: continue-shopping password page, one store, authless endpoint, Workers AI quota.
 7. Demo: record a run in Claude creating 2 brands in different categories end to end (research → brand → images → products → PDP → checkout).
 
