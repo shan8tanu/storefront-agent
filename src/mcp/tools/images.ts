@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { slug } from "../../brand/schema";
+import { httpsUrl, slug } from "../../brand/schema";
 import { getBrand } from "../../brand/store";
 import type { Env } from "../../env";
 import { buildPrompt, IMAGE_KINDS } from "../../images/prompts";
@@ -135,7 +135,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
         brand_id: slug,
         handle: z.string().min(1).describe("Product handle from create_product"),
         image_urls: z
-          .array(z.string().url().refine((u) => u.startsWith("https://"), "must be https"))
+          .array(httpsUrl)
           .min(1)
           .max(10)
           .describe("Public https image URLs, usually image_url values from generate_image; first is the main image"),
@@ -159,8 +159,6 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
       });
     },
   );
-
-  const httpsUrl = z.string().url().refine((u) => u.startsWith("https://"), "must be https");
 
   server.registerTool(
     "set_variant_images",

@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { slug } from "../../brand/schema";
+import { httpsUrl, slug } from "../../brand/schema";
 import { getBrand } from "../../brand/store";
 import type { Env } from "../../env";
 import { adminGraphql, adminProductUrl, getPublicationId } from "../../shopify/admin";
@@ -118,7 +118,7 @@ const createProductInput = z.object({
     .max(100)
     .describe("One entry per purchasable option combination."),
   image_urls: z
-    .array(z.string().url())
+    .array(httpsUrl)
     .max(20)
     .default([])
     .describe("Publicly reachable image URLs (Shopify downloads them). The first is the main image."),

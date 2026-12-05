@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { httpsUrl } from "../../brand/schema";
 import type { Env } from "../../env";
 import { researchBrands } from "../../research/analyze";
 import { json } from "../urls";
@@ -34,7 +35,7 @@ export function registerResearchTools(server: McpServer, env: Env, origin: strin
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         urls: z
-          .array(z.string().url())
+          .array(httpsUrl)
           .min(2)
           .max(8)
           .describe("Homepage URLs of reference brands, e.g. https://gullylabs.com"),

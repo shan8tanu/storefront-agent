@@ -11,10 +11,17 @@ const fontFamily = z
   .string()
   .regex(/^[A-Za-z0-9][A-Za-z0-9 ]{0,59}$/, 'must be a plain Google Fonts family name, e.g. "DM Sans" (letters, digits, spaces)');
 
-const httpsUrl = z
+/** https only. z.string().url() alone accepts javascript: and data: URLs, so never use it for anything rendered as a link. */
+export const httpsUrl = z
   .string()
   .url()
-  .refine((u) => u.startsWith("https://"), "must be an https URL");
+  .refine((u) => {
+    try {
+      return new URL(u).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "must be an https URL");
 
 const line = (max: number) => z.string().trim().min(1).max(max);
 
@@ -160,7 +167,7 @@ export const TrustPoint = z.object({
 });
 
 export const Reference = z.object({
-  url: z.string().url(),
+  url: httpsUrl,
   takeaways: z.array(line(200)).max(6).default([]),
 });
 

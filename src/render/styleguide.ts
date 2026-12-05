@@ -191,7 +191,12 @@ export function renderStyleGuide(env: Env, brand: Brand): string {
     <h2 class="display" id="sg-refs">References</h2>
     <div class="refs">${brand.references
       .map(
-        (r) => `<div class="ref"><a href="${esc(r.url)}" rel="noopener nofollow" target="_blank">${esc(r.url)}</a>${
+        (r) => `<div class="ref">${
+          // Defence in depth for brands stored before references were https-only.
+          /^https:\/\//i.test(r.url)
+            ? `<a href="${esc(r.url)}" rel="noopener nofollow" target="_blank">${esc(r.url)}</a>`
+            : `<span>${esc(r.url)}</span>`
+        }${
           r.takeaways.length ? `<ul>${r.takeaways.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""
         }</div>`,
       )
