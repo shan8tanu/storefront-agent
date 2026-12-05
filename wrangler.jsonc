@@ -43,7 +43,7 @@
 			"remote": true
 		}
 	],
-	// Workers AI (FLUX.2 image generation).
+	// Workers AI: FLUX.2 [klein] 9B image generation (https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/).
 	// Images binding: shrinks reference images to <=512px before they go to FLUX.2.
 	"images": {
 		"binding": "IMAGE_TRANSFORMS",

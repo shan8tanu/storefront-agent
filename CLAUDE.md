@@ -29,7 +29,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | 2 Shopify admin + create_product/get_product | Done, committed |
 | 3 PDP + cart + checkout | Done, committed |
 | 4 Brand system, 10 section types, style guide, 3 brands | Done, committed |
-| 5 Image generation (Workers AI FLUX.2 klein 9B, R2, quota, set_product_images, icon enum) | Done, deployed, committed |
+| 5 Image generation (Workers AI [FLUX.2 [klein] 9B](https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/), R2, quota, set_product_images, icon enum) | Done, deployed, committed |
 | 6 research_brands | Done, deployed, verified (gullylabs / justpour / bluetokai; localhost rejected) |
 | 7 Playbook, variant images, README | Done, deployed. Playbook on /mcp; Oonu and Thaila colour swap verified in the browser. Cold Claude run + recorded demo still open |
 | Review fixes (8 findings) | Done, deployed, verified (see "Code review findings") |
@@ -56,7 +56,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 - **Storefront search needs quoted values**: `tag:"brand:<id>"` or `vendor:"Name"`. Unquoted `tag:brand:x` returns nothing.
 - **Checkout**: dev stores can't remove their password. Always append `channel=headless-storefronts` to checkoutUrl (verified: avoids the password page). After an order, Shopify's "Continue shopping" goes to the password-protected Online Store — documented in README; not fixable on a dev store.
 - **Checkout locale**: Storefront cart + product queries use `@inContext(country: IN, language: EN)` and cartCreate sets `buyerIdentity.countryCode: IN` (verified: checkout URL `/en-in`, ₹ prices, English UI).
-- **Workers AI**: account upgraded to **Workers Paid** (Dec 5), so generation is no longer capped by the 10k-neuron free allowance. fal.ai (`IMAGE_PROVIDER=fal` + `FAL_KEY`, FLUX.2 pro) remains an optional quality upgrade. One brand needs ~8–12 images.
+- **Workers AI**: account upgraded to **Workers Paid** (Dec 5), so generation is no longer capped by the 10k-neuron free allowance. fal.ai (`IMAGE_PROVIDER=fal` + `FAL_KEY`, [FLUX.2 [pro]](https://fal.ai/models/fal-ai/flux-2-pro)) remains an optional quality upgrade. One brand needs ~8–12 images.
 - Cost guard: 40 images/brand/day, 150/day total (KV counters). Reference images are restricted to own /img/ URLs and cdn.shopify.com (SSRF guard) — keep that pattern for any URL-fetching tool.
 - Icons in benefits/trustPoints are a named enum (src/render/icons.ts), never emoji.
 - Contrast check: text/bg and onPrimary/primary must be >= 4.5:1 (create_brand rejects otherwise).

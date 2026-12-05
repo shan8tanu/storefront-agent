@@ -48,7 +48,10 @@ export function toBase64(bytes: Uint8Array): string {
 
 const WORKERS_AI_MODEL = "@cf/black-forest-labs/flux-2-klein-9b";
 
-/** FLUX.2 [klein] 9B on Workers AI. FLUX.2 models take multipart form data, even for prompt-only requests. */
+/**
+ * FLUX.2 [klein] 9B on Workers AI (https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/).
+ * FLUX.2 models take multipart form data, even for prompt-only requests.
+ */
 export class WorkersAiProvider implements ImageProvider {
   readonly name = `workers-ai:${WORKERS_AI_MODEL}`;
   constructor(private readonly ai: Ai) {}
@@ -72,7 +75,7 @@ export class WorkersAiProvider implements ImageProvider {
   }
 }
 
-/** fal.ai FLUX.2 [pro]; the /edit endpoint takes reference images as data URIs. */
+/** fal.ai FLUX.2 [pro] (https://fal.ai/models/fal-ai/flux-2-pro); the /edit endpoint takes reference images as data URIs. */
 export class FalProvider implements ImageProvider {
   readonly name = "fal:fal-ai/flux-2-pro";
   constructor(private readonly key: string) {}

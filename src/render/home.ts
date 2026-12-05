@@ -32,13 +32,23 @@ export const EXAMPLE_PROMPTS: { mode: "Autopilot" | "Guided"; text: string }[] =
   },
 ];
 
-const BUILT_WITH = [
-  "An MCP server on Cloudflare Workers, with brands in KV and generated images in R2.",
-  "Shopify Admin API to create the products, and the Storefront API for the cart.",
-  "Shopify-hosted checkout.",
-  "FLUX.2 image generation on Workers AI.",
-  "Safety: sanitised HTML, https-only URLs, locked showcase brands and daily image limits.",
+/** Built-with items; an item can link one phrase (rendered escaped, link text and URL fixed here). */
+const BUILT_WITH: { text: string; link?: { phrase: string; href: string } }[] = [
+  { text: "An MCP server on Cloudflare Workers, with brands in KV and generated images in R2." },
+  { text: "Shopify Admin API to create the products, and the Storefront API for the cart." },
+  { text: "Shopify-hosted checkout." },
+  {
+    text: "Image generation with FLUX.2 [klein] 9B on Workers AI.",
+    link: { phrase: "FLUX.2 [klein] 9B", href: "https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/" },
+  },
+  { text: "Safety: sanitised HTML, https-only URLs, locked showcase brands and daily image limits." },
 ];
+
+function builtWithItem({ text, link }: (typeof BUILT_WITH)[number]): string {
+  if (!link || !text.includes(link.phrase)) return esc(text);
+  const [before, after] = [text.slice(0, text.indexOf(link.phrase)), text.slice(text.indexOf(link.phrase) + link.phrase.length)];
+  return `${esc(before)}<a href="${esc(link.href)}">${esc(link.phrase)}</a>${esc(after)}`;
+}
 
 const CSS = `
 *{box-sizing:border-box}
@@ -121,7 +131,7 @@ export function renderHome({ mcpUrl, brands, repoUrl }: HomeInput): string {
   ).join("")}</ul>
 
   <h2>Built with</h2>
-  <ul class="built">${BUILT_WITH.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+  <ul class="built">${BUILT_WITH.map((x) => `<li>${builtWithItem(x)}</li>`).join("")}</ul>
   ${repoUrl ? `<p style="margin-top:1rem"><a href="${esc(repoUrl)}">Source code on GitHub</a></p>` : ""}
 
   <footer>Test checkout uses Shopify's test gateway: card number 1, any future expiry, any CVV.</footer>

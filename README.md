@@ -180,7 +180,7 @@ The audit also shows where to improve next: the section images (feature split, g
 - **One store.** Every brand is a vendor on `msc-test-sj.myshopify.com`.
 - **The MCP endpoint is authless.** Anyone with the link can call the tools. That matches the brief and is acceptable only because the store is a dev store with a test gateway.
 - **KV read-modify-write races.** `brands:index` and the image quota counters are read, changed and written back. Two `create_brand` calls at the same moment can drop one index entry (the brand itself is still saved and reachable), and the quota can overshoot by a call or two. Fine for a demo; a Durable Object per counter is the real fix.
-- **Images are AI-generated** (Workers AI FLUX.2 klein 9B). They are illustrations of the product, not photographs of a real item. fal.ai FLUX.2 pro is an optional upgrade behind `IMAGE_PROVIDER=fal`.
+- **Images are AI-generated** with [FLUX.2 [klein] 9B](https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/) on Workers AI, a model from Black Forest Labs' [FLUX.2](https://bfl.ai/models/flux-2) family. They are illustrations of the product, not photographs of a real item. [FLUX.2 [pro]](https://fal.ai/models/fal-ai/flux-2-pro) on fal.ai is an optional upgrade behind `IMAGE_PROVIDER=fal`.
 
 ## Next
 

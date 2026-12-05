@@ -48,7 +48,7 @@ This file is the source of truth. Every Cursor prompt at the bottom says "read P
 | Routing | `hono` | Small, Workers-native |
 | Page rendering | Server-rendered HTML strings (template literals) + one small vanilla JS cart module | No build step, fast, easy to explain |
 | Stores | One dev store; brand = `vendor` + a tag `brand:<slug>` | Stores can't be created via API |
-| Images | Workers AI `@cf/black-forest-labs/flux-2-klein-9b` by default, provider behind an interface; optional fal.ai `fal-ai/flux-2-pro` | No extra account; upgrade path if quality isn't enough |
+| Images | Workers AI [`@cf/black-forest-labs/flux-2-klein-9b`](https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/) by default, provider behind an interface; optional fal.ai [`fal-ai/flux-2-pro`](https://fal.ai/models/fal-ai/flux-2-pro) | No extra account; upgrade path if quality isn't enough |
 | Auth on /mcp | None (anyone with the link) | Per the brief; acceptable for a demo store |
 | Currency / market | INR, Indian D2C aesthetic by default (set in Shopify) | Matches the reference brands |
 
@@ -374,7 +374,7 @@ Read PLAN.md sections 5, 6, 7. Implement Phase 4.
 ### Prompt 5 — images
 ```
 Read PLAN.md sections 2 and 6. Implement Phase 5.
-- src/images/provider.ts: interface ImageProvider { generate(prompt, aspect): Promise<{bytes, contentType}> }. WorkersAiProvider uses env.AI with @cf/black-forest-labs/flux-2-klein-9b (check the Workers AI docs for the current input format; FLUX.2 models take multipart form data) and returns decoded base64. FalProvider uses fal-ai/flux-2-pro via REST when env.FAL_KEY is set and env.IMAGE_PROVIDER=fal.
+- src/images/provider.ts: interface ImageProvider { generate(prompt, aspect): Promise<{bytes, contentType}> }. WorkersAiProvider uses env.AI with @cf/black-forest-labs/flux-2-klein-9b (https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/) (check the Workers AI docs for the current input format; FLUX.2 models take multipart form data) and returns decoded base64. FalProvider uses fal-ai/flux-2-pro via REST when env.FAL_KEY is set and env.IMAGE_PROVIDER=fal.
 - Prompt builder: subject + kind template (packshot = studio product shot on seamless background, soft shadow; lifestyle = in-use scene in the target market; detail = macro texture; texture = abstract brand background) + brand.imagery.style/background/props, and "avoid" from brand.imagery.avoid. No real people's likeness, no other brands' logos.
 - Store in R2 under images/<brandId>/<uuid>.<ext>; GET /img/* serves from R2 with long cache headers.
 - generate_image tool returns the absolute PUBLIC_BASE_URL image URL.

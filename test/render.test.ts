@@ -81,6 +81,7 @@ describe("landing page", () => {
     expect(EXAMPLE_PROMPTS.filter((p) => p.mode === "Guided")).toHaveLength(2);
     expect(html.match(/class="copy"/g)).toHaveLength(5);
     expect(html).toContain("Shopify-hosted checkout");
+    expect(html).toContain('Image generation with <a href="https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/">FLUX.2 [klein] 9B</a> on Workers AI.');
   });
   it("escapes brand names and hides the repo link until it's set", () => {
     expect(html).toContain("&lt;b&gt;New&lt;/b&gt;");
