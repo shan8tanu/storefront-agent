@@ -1,0 +1,109 @@
+# Brand Forge
+
+Brand Forge is a hosted MCP server that turns Claude into a brand-building agent. Give it a brief such as "create a coffee brand", and it researches how brands in that category look, designs an original brand, generates product images, creates the products in Shopify, and publishes a product page with add to cart and Shopify checkout. The engine is category-agnostic: coffee, bags and knitwear are sample data, not special cases.
+
+## Try it
+
+Connector URL (no auth; this is a demo store):
+
+```
+https://brandforge.msc-test.workers.dev/mcp
+```
+
+In Claude, open **Settings → Connectors → Add custom connector**. Name it Brand Forge and paste that URL. Leave authentication empty. Start a new chat. The server instructions tell Claude to call `brand_playbook` before a new brand. If your client lists MCP prompts, you can also start from the `launch_brand` prompt (category, market, audience, price point, notes).
+
+Three briefs, three categories:
+
+- Create a specialty coffee brand for India and build its product page, with one hero coffee I can add to cart.
+- Create a ceramic tableware brand for people setting up a first apartment in India. One hero product, prices inside what similar brands charge.
+- Create a kids' stationery brand sold in India, playful and calm, and publish one hero product with working checkout.
+
+Pages already on the server:
+
+- [Kaapi Club](https://brandforge.msc-test.workers.dev/b/kaapi-club/p/chikmagalur-chaos-blend) (coffee) · [style guide](https://brandforge.msc-test.workers.dev/b/kaapi-club/style)
+- [Thaila](https://brandforge.msc-test.workers.dev/b/thaila/p/campus-sling) (bags) · [style guide](https://brandforge.msc-test.workers.dev/b/thaila/style)
+- [Oonu](https://brandforge.msc-test.workers.dev/b/oonu/p/dhauladhar-crewneck) (knitwear) · [style guide](https://brandforge.msc-test.workers.dev/b/oonu/style)
+
+Each brand also has a shop at `/b/<brand>`.
+
+**Test checkout.** Add to cart, then Checkout. The store uses Shopify's Bogus Gateway: card number `1`, any future expiry, any CVV. A successful order shows in the Shopify admin. Prices are in INR and checkout is in English (`/en-in`).
+
+## Why Claude is the agent
+
+The reviewer only prompts in Claude. Brand Forge does not contain a second model loop. Claude plans, searches, names, writes and decides which tool to call. The Worker does the parts Claude cannot do itself: fetch and analyse reference sites, store the brand, generate images, talk to Shopify, and host the pages. One playbook (`src/mcp/playbook.ts`) is exposed three ways, because clients surface different things: a short server instruction, the `launch_brand` prompt, and a read-only `brand_playbook` tool.
+
+```
+ Reviewer types in Claude ──▶ Claude (the agent: plans, decides, writes copy)
+                                   │  calls tools over MCP
+                                   ▼
+            ┌──────────── Cloudflare Worker (one deploy, one URL) ────────────┐
+            │  /mcp            MCP server: the tools below                     │
+            │  /b/:brand/p/:handle   server-rendered PDP (the brand's page)    │
+            │  /b/:brand/style       brand style guide page                    │
+            │  /b/:brand             shop page                                 │
+            │  /img/:key             serves generated images from R2           │
+            │                                                                  │
+            │  KV  = brand schemas + page configs                              │
+            │  R2  = generated images                                          │
+            │  Workers AI = image generation (FLUX.2)                          │
+            └──────────────────────────────────────────────────────────────────┘
+                     │ Admin API (create products)        ▲ Storefront API (read products,
+                     ▼                                    │ cart, checkoutUrl), from the browser
+                       Shopify dev store (one store, each brand = a vendor)
+                                   │
+                                   ▼
+                        Shopify-hosted checkout (test payments)
+```
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `ping` | Health check. Returns `pong` and the server time. |
+| `brand_playbook` | Returns the full playbook. Call it before a new brand. |
+| `launch_brand` | MCP prompt. Same playbook, with the brief filled in. |
+| `research_brands` | Fetches 2–8 homepages and returns colours, fonts, headings and price bands. |
+| `list_brands` | Lists saved brands so a new id does not collide. |
+| `create_brand` | Saves identity, palette, type, voice, imagery rules and logo. |
+| `update_brand` | Edits a brand in place. Nested objects merge. |
+| `get_brand` | Returns the saved brand plus style guide and shop URLs. |
+| `generate_image` | Generates one on-brand image and returns its public URL. |
+| `list_images` | Lists images already generated for a brand, so they can be reused. |
+| `create_product` | Creates an ACTIVE Shopify product and publishes it to the Headless channel. |
+| `get_product` | Reads the product the storefront can see, including variant ids and prices. |
+| `set_product_images` | Replaces or appends the product gallery. First image is the main image. |
+| `set_variant_images` | Attaches one image per option value (usually Colour), so the gallery follows the chip. |
+| `build_pdp` | Sets the subtitle and the 6–9 sections under the buy box. |
+| `update_pdp` | Edits that layout with insert, remove, move or edit. |
+
+## How Shopify is used
+
+Creating and selling are different APIs, on purpose.
+
+- **Admin API** (client-credentials token, cached in KV) creates the product, publishes it to the Headless sales channel, and attaches images to the product and to variants.
+- **Storefront API** (public token, Headless channel) is what the product page and the cart in the browser use to read the product, create a cart and get a `checkoutUrl`.
+- **Checkout is Shopify's.** We never build a payment page. The cart appends `channel=headless-storefronts` to the checkout URL so a password-protected dev store still opens checkout.
+
+A brand is a vendor plus a `brand:<id>` tag on one development store. Stores cannot be created through the API, so every brand shares this store and is separated by that tag.
+
+## Safety and honesty
+
+- **SSRF.** `research_brands` accepts https URLs only, rejects localhost, private hosts and raw IPs, caps redirects, and caps how much HTML and CSS it will read. Image references are limited to this server's own `/img/` URLs and `cdn.shopify.com`.
+- **Untrusted research.** Fetched pages are data. The playbook tells Claude to use patterns (palette, type, price band, tone) and to write original names, logos and copy.
+- **Cost.** Image generation is capped at 40 images per brand per day and 150 per day across brands. One brand is about 8–12 images.
+- **No invented proof.** Reviews render an empty state. The playbook forbids invented reviews, ratings, stock counts and certifications, and it forbids repeating the trust points inside the benefits section.
+
+## Known limitations
+
+- After a successful test order, Shopify's **Continue shopping** link goes to the password-protected Online Store. Dev stores cannot turn that password off. Checkout itself is reachable; the page after the order is not. Our product pages live on workers.dev and are unaffected.
+- **One store.** Every brand is a vendor on `msc-test-sj.myshopify.com`.
+- **The MCP endpoint is authless.** Anyone with the link can call the tools. That matches the brief and is acceptable only because the store is a dev store with a test gateway.
+- **Images are AI-generated** (Workers AI FLUX.2 klein 9B). They are illustrations of the product, not photographs of a real item. fal.ai FLUX.2 pro is an optional upgrade behind `IMAGE_PROVIDER=fal`.
+
+## Next
+
+- A homepage and collection pages per brand, beyond the single shop grid.
+- A real reviews app, once there are real orders to review.
+- Authentication on `/mcp` before this points at anything but a dev store.
+- More than one Shopify store, if brands should not share a catalogue.
+- A recorded Claude session that creates two brands in different categories from a cold prompt.
