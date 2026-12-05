@@ -65,6 +65,7 @@
 		"IMAGE_PROVIDER": "workers-ai",
 		"PUBLIC_BASE_URL": "https://storefront-agent.msc-test.workers.dev",
 		"SHOPIFY_STORE_DOMAIN": "msc-test-sj.myshopify.com",
-		"SHOPIFY_PUBLICATION_ID": "gid://shopify/Publication/322161967424"
+		"SHOPIFY_PUBLICATION_ID": "gid://shopify/Publication/322161967424",
+		"REPO_URL": "https://github.com/shan8tanu/storefront-agent"
 	}
 }
