@@ -168,6 +168,7 @@ Brand {
   trustPoints: { icon?: string; label: string }[]   // max 4, shown under the buy buttons; must be true
   references: { url: string; takeaways: string[] }[]   // url is https only (javascript:/data: rejected)
   createdAt, updatedAt: string
+  mode?: "autopilot" | "guided"   // how the user chose to build it; a later chat keeps it (update_brand switches it)
   locked?: boolean           // showcase brand: every mutating tool refuses it; set only via scripts/lock-brands.mjs
 }
 
@@ -238,7 +239,9 @@ Write tool descriptions carefully. They are the agent's instructions, and Claude
 | `build_pdp` | `brand_id`, `product_handle`, `sections[]` | Validates and saves PdpConfig | `pdp_url` |
 | `update_pdp` | `brand_id`, `product_handle`, `sections` (replace) or `patch` ops (insert/move/remove/edit section at index) | Saves | `pdp_url` |
 
-The playbook text lives once in `src/mcp/playbook.ts` and is exposed three ways, because clients differ in what they surface: short server `instructions` ("call brand_playbook before starting a new brand"), the MCP prompt `launch_brand(category, market = India, audience?, price_point?, notes?)`, and a read-only tool `brand_playbook` that returns the full text.
+The playbook text lives once in `src/mcp/playbook.ts` and is exposed three ways, because clients differ in what they surface: short server `instructions` ("call brand_playbook before starting a new brand"), the MCP prompt `launch_brand(category, market = India, audience?, price_point?, notes?, mode = ask)`, and a read-only tool `brand_playbook(mode?)`.
+
+**Two modes.** Step 0 picks the mode from the user's words ("just build", "surprise me" → autopilot; "help me", "let's", "I have some ideas" → guided) or asks one short question offering both. Autopilot has no checkpoints: assumptions in one line at the start, links and a 3-line summary at the end. Guided stops at six checkpoints and waits for a reply before the next tool call: G1 brief questions, G2 landscape + positioning + names (after research_brands), G3 style guide (after create_brand), G4 products and prices table (before create_product), G5 first packshot only, G6 planned sections (before build_pdp). The user can switch at any time. Each step is stored once with optional guided and autopilot lines, and `playbookFor(mode?)` renders either the full playbook (step 0 + both) or one mode's flow, so the three doors can't drift.
 
 The steps, addressed to Claude: restate the brief (at most one question, only if the category is unclear); web-search 4–8 brands then `research_brands`; a 5-bullet landscape, a positioning gap and 3 original names; `create_brand`; 1 hero product priced inside the researched band; about 10 images (packshot first, one packshot per colour attached with `set_variant_images`, label text once and small); `create_product` then `set_product_images`; `build_pdp` with 6–9 sections whose benefits do not repeat the trust points; finish with the three links and use update tools for edits. A failed call is fixed from the error, not retried blindly.
 

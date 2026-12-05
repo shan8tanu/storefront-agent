@@ -33,6 +33,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | 7 Playbook, variant images, README | Done, deployed. Playbook on /mcp; Oonu and Thaila colour swap verified in the browser. Cold Claude run + recorded demo still open |
 | Review fixes (8 findings) | Done, deployed, verified (see "Code review findings") |
 | Next 1: Rename to Storefront Agent | Done, deployed, verified: new worker + 3 secrets, KV URLs migrated, 4 PDPs and style guides 200, 145/145 PDP images 200, add to cart + checkout opens (en-in, headless channel), /mcp ping + tools/list (15 tools), old-host redirects |
+| Next 2: Agent modes (autopilot + guided) | Done, deployed, verified on live /mcp: instructions mention both modes; brand_playbook() has step 0 + G1–G6 + autopilot lines, (guided) has G1–G6 and no step 0, (autopilot) has no checkpoints, (turbo) errors; launch_brand has `mode` (default ask); create_brand/update_brand accept optional `mode`. 50 tests incl. in-memory MCP round trips. Not yet tried in a real Claude chat (owner's manual test) |
 
 ## Commands (Windows, PowerShell; repo at C:\Users\shant\Downloads\brandforge)
 - `npm run dev` (wrangler dev; KV, R2 and AI bindings are `remote: true` → local runs read/write PRODUCTION storage)
@@ -53,6 +54,8 @@ The owner wants to understand everything built (they'll explain it in an intervi
 - Cost guard: 40 images/brand/day, 150/day total (KV counters). Reference images are restricted to own /img/ URLs and cdn.shopify.com (SSRF guard) — keep that pattern for any URL-fetching tool.
 - Icons in benefits/trustPoints are a named enum (src/render/icons.ts), never emoji.
 - Contrast check: text/bg and onPrimary/primary must be >= 4.5:1 (create_brand rejects otherwise).
+- **Playbook modes**: steps live once in `STEPS` (src/mcp/playbook.ts), each with optional `guided` (G1–G6) and `autopilot` lines; `playbookFor(mode?)` renders all three doors. Edit the steps there, never a copy. `Brand.mode` is optional and settable via create_brand/update_brand (unlike `locked`).
+- Tests can drive the real MCP server: `InMemoryTransport.createLinkedPair()` + `Client` from `@modelcontextprotocol/client` 2.4.0 (devDependency, must match the server version); see test/playbook.test.ts.
 - wrangler rule loads imports ending in `cart.js` as text: don't name another module cart.js.
 - When wrangler asks "add binding on your behalf?", answer no (it created a duplicate R2 binding once).
 

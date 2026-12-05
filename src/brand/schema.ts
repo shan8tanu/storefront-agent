@@ -35,6 +35,13 @@ export const ICON_NAMES = [
 
 export type IconName = (typeof ICON_NAMES)[number];
 
+/** How the agent works with the user: autopilot runs end to end, guided stops at checkpoints. */
+export const AGENT_MODES = ["autopilot", "guided"] as const;
+export type AgentMode = (typeof AGENT_MODES)[number];
+export const agentMode = z
+  .enum(AGENT_MODES)
+  .describe("How this brand is being built: autopilot (end to end) or guided (checkpoints with the user). Saved so a later chat keeps the same style.");
+
 export const iconName = z.enum(ICON_NAMES).describe(`Named icon, one of: ${ICON_NAMES.join(", ")}`);
 
 export const slug = z
@@ -186,6 +193,7 @@ export const BrandFields = z.object({
   announcement: z.string().trim().max(120).optional().describe("Top bar text; keep it true"),
   trustPoints: z.array(TrustPoint).max(4).default([]).describe("Up to 4 small promises shown under the buy buttons"),
   references: z.array(Reference).max(10).default([]),
+  mode: agentMode.optional(),
 });
 
 export const Brand = BrandFields.extend({
@@ -216,6 +224,7 @@ export const BrandPatch = z
     announcement: z.string().trim().max(120).describe('Top bar text; "" removes it'),
     trustPoints: z.array(TrustPoint).max(4),
     references: z.array(Reference).max(10),
+    mode: agentMode,
   })
   .partial();
 

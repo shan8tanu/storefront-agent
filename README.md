@@ -18,6 +18,27 @@ Three briefs, three categories:
 - Create a ceramic tableware brand for people setting up a first apartment in India. One hero product, prices inside what similar brands charge.
 - Create a kids' stationery brand sold in India, playful and calm, and publish one hero product with working checkout.
 
+## Two modes
+
+Claude works in one of two modes. It picks one from how you phrase the request, or asks you once if it can't tell. You can switch at any time: say "just finish it" to hand over the rest, or "wait, let me choose" to take back the next decision.
+
+**Autopilot.** Claude makes every decision and runs to the end. It states its assumptions in one line at the start and finishes with the links and a 3-line summary of what it decided.
+
+> Just build me a premium tea brand for India, surprise me. One hero product I can buy.
+
+**Guided.** Claude stops at six checkpoints and waits for your answer each time:
+
+1. A few questions about the audience, price point and vibe.
+2. Research findings, positioning options and three name options.
+3. The style guide, to approve or change.
+4. The products, options and prices, to approve or edit.
+5. The first packshot.
+6. The planned page sections.
+
+> Help me create a skincare brand for men in their 20s. I have some ideas about the look.
+
+The chosen mode is saved on the brand, so a later chat about the same brand keeps working the same way. `brand_playbook` takes an optional `mode`. The `launch_brand` prompt takes `mode` = `autopilot`, `guided` or `ask` (the default).
+
 Pages already on the server:
 
 - [Kaapi Club](https://storefront-agent.msc-test.workers.dev/b/kaapi-club/p/chikmagalur-chaos-blend) (coffee) · [style guide](https://storefront-agent.msc-test.workers.dev/b/kaapi-club/style)
@@ -60,8 +81,8 @@ The reviewer only prompts in Claude. Storefront Agent does not contain a second 
 | Tool | What it does |
 |---|---|
 | `ping` | Health check. Returns `pong` and the server time. |
-| `brand_playbook` | Returns the full playbook. Call it before a new brand. |
-| `launch_brand` | MCP prompt. Same playbook, with the brief filled in. |
+| `brand_playbook` | Returns the playbook. Call it before a new brand. Optional `mode` (autopilot or guided) returns just that mode's flow. |
+| `launch_brand` | MCP prompt. Same playbook, with the brief and the mode (autopilot, guided or ask) filled in. |
 | `research_brands` | Fetches 2–8 homepages and returns colours, fonts, headings and price bands. |
 | `list_brands` | Lists saved brands so a new id does not collide. |
 | `create_brand` | Saves identity, palette, type, voice, imagery rules and logo. |

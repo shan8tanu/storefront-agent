@@ -48,6 +48,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
         "Fonts are Google Fonts family names (e.g. Anton, Fraunces, Bowlby One, Young Serif for display; Inter, DM Sans, Nunito Sans for body). The body font must ship weights 400, 500 and 700.",
         "trustPoints and announcement must be true statements; don't promise shipping, returns or ratings you can't back up.",
         `trustPoints icons must be one of: ${ICON_NAMES.join(", ")}.`,
+        "Optional mode (autopilot or guided) records how you're building it with the user, so a later chat on this brand keeps the same style.",
         "Returns brand_id (a slug), style_guide_url and shop_url, plus warnings (e.g. a Google Font that failed to load). Share the style guide link with the user.",
       ].join(" "),
       annotations: { idempotentHint: false, destructiveHint: false },
@@ -80,6 +81,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
       description: [
         "Edits an existing brand in place. Use for any brand tweak (\"make it bolder\", \"warmer palette\", \"switch to a serif\", \"rounder buttons\") instead of creating a new brand.",
         "Pass only what changes in `changes`: nested objects merge (e.g. { palette: { primary: '#C2410C' } } keeps the other colours), arrays replace whole (trustPoints, voice.do, references...).",
+        "Pass { mode } when the user switches between autopilot and guided.",
         "The merged brand is re-validated, including the 4.5:1 contrast rule. Every page using the brand restyles immediately.",
         "Returns the updated brand, the changed top-level keys and style_guide_url.",
       ].join(" "),
@@ -108,7 +110,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
     {
       title: "Get brand",
       description:
-        "Returns the full saved brand (palette, typography, voice, imagery rules, trust points...) plus its style guide and shop URLs. Read it before writing copy, planning images or editing, so you stay on-brand. locked: true marks a showcase brand that no tool can change.",
+        "Returns the full saved brand (palette, typography, voice, imagery rules, trust points...) plus its style guide and shop URLs. Read it before writing copy, planning images or editing, so you stay on-brand. locked: true marks a showcase brand that no tool can change. mode (autopilot or guided), if set, is how the user chose to work on this brand: keep it unless they ask to switch.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({ brand_id: slug }),
     },
