@@ -1,7 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import type { Env } from "../env";
+import { registerProductTools } from "./tools/products";
 
-export function createMcpServer(_env: Env): McpServer {
+export function createMcpServer(env: Env): McpServer {
   const server = new McpServer({
     name: "brandforge",
     version: "0.1.0",
@@ -18,6 +19,8 @@ export function createMcpServer(_env: Env): McpServer {
       content: [{ type: "text", text: `pong (server time: ${new Date().toISOString()})` }],
     }),
   );
+
+  registerProductTools(server, env);
 
   return server;
 }
