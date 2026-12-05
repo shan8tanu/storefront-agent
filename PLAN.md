@@ -236,18 +236,9 @@ Write tool descriptions carefully. They are the agent's instructions, and Claude
 | `build_pdp` | `brand_id`, `product_handle`, `sections[]` | Validates and saves PdpConfig | `pdp_url` |
 | `update_pdp` | `brand_id`, `product_handle`, `sections` (replace) or `patch` ops (insert/move/remove/edit section at index) | Saves | `pdp_url` |
 
-**Prompt** `launch_brand(category, market?, notes?)` and **server instructions** contain the playbook:
-1. Restate the brief. Assume sensible defaults rather than asking many questions; ask at most one question.
-2. Use web search to find 5–8 relevant brands (new-age D2C in that market + 1–2 global leaders), then call `research_brands` on their URLs.
-3. Summarise the landscape in 5 bullets, then propose a positioning, 3 name options with a pick, and a design direction (palette, type, tone). Make it distinct from the references; never copy their names, logos or copy.
-4. `create_brand` and share the style guide link.
-5. Define 1 hero product (plus optionally 2 more) with realistic variants and pricing inside the researched price band.
-6. `generate_image`: at least 1 packshot, 1 lifestyle, and 2 detail/texture images per product, one call per image.
-7. `create_product`.
-8. `build_pdp` with 6–9 sections chosen for the category, then share the PDP link and invite edits.
-9. For edits, use `update_brand` / `update_pdp`. Don't rebuild from scratch.
+The playbook text lives once in `src/mcp/playbook.ts` and is exposed three ways, because clients differ in what they surface: short server `instructions` ("call brand_playbook before starting a new brand"), the MCP prompt `launch_brand(category, market = India, audience?, price_point?, notes?)`, and a read-only tool `brand_playbook` that returns the full text.
 
-Keep each tool call under about 30s. If generating several images, make separate calls.
+The steps, addressed to Claude: restate the brief (at most one question, only if the category is unclear); web-search 4–8 brands then `research_brands`; a 5-bullet landscape, a positioning gap and 3 original names; `create_brand`; 1 hero product priced inside the researched band; about 10 images (packshot first, one packshot per colour attached with `set_variant_images`, label text once and small); `create_product` then `set_product_images`; `build_pdp` with 6–9 sections whose benefits do not repeat the trust points; finish with the three links and use update tools for edits. A failed call is fixed from the error, not retried blindly.
 
 ---
 

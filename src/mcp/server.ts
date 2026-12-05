@@ -4,14 +4,15 @@ import { registerBrandTools } from "./tools/brand";
 import { registerImageTools } from "./tools/images";
 import { registerPageTools } from "./tools/pages";
 import { registerProductTools } from "./tools/products";
+import { registerPlaybook, SERVER_INSTRUCTIONS } from "./playbook";
 import { registerResearchTools } from "./tools/research";
 import { urlsFor } from "./urls";
 
 export function createMcpServer(env: Env, origin: string): McpServer {
-  const server = new McpServer({
-    name: "brandforge",
-    version: "0.1.0",
-  });
+  const server = new McpServer(
+    { name: "brandforge", version: "0.1.0" },
+    { instructions: SERVER_INSTRUCTIONS },
+  );
   const base = origin || env.PUBLIC_BASE_URL;
   const urls = urlsFor(base);
 
@@ -27,6 +28,7 @@ export function createMcpServer(env: Env, origin: string): McpServer {
     }),
   );
 
+  registerPlaybook(server);
   registerResearchTools(server, env, base);
   registerBrandTools(server, env, urls);
   registerProductTools(server, env, urls);
