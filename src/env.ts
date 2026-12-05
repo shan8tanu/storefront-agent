@@ -13,4 +13,6 @@ export interface Env {
   IMAGE_PROVIDER: "workers-ai" | "fal";
   PUBLIC_BASE_URL: string;
   FAL_KEY?: string;
+  /** Public GitHub repo, linked from the landing page when set. */
+  REPO_URL?: string;
 }

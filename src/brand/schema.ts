@@ -178,6 +178,23 @@ export const Reference = z.object({
   takeaways: z.array(line(200)).max(6).default([]),
 });
 
+/** Decision trail: why this brand exists. Shown on the style guide under "Why this brand". */
+const RationaleBase = z.object({
+  landscape: z.array(line(200)).max(5).describe("Up to 5 short findings about the researched brands (palettes, type, price bands, tone)"),
+  gap: line(400).describe("The gap those brands leave open, which this brand fills"),
+  nameOptions: z
+    .array(z.object({ name: line(60), why: line(200) }))
+    .max(3)
+    .describe("The name options you considered (up to 3), each with a one-line reason"),
+  chosen: line(60).describe("The name you picked; should be one of nameOptions"),
+  why: line(400).describe("Why this name and positioning won"),
+});
+
+export const Rationale = RationaleBase.extend({
+  landscape: RationaleBase.shape.landscape.default([]),
+  nameOptions: RationaleBase.shape.nameOptions.default([]),
+});
+
 export const BrandFields = z.object({
   name: line(60).describe("Brand name, e.g. 'Kaapi Club', 'Thaila', 'Oonu'"),
   tagline: line(140),
@@ -194,6 +211,7 @@ export const BrandFields = z.object({
   trustPoints: z.array(TrustPoint).max(4).default([]).describe("Up to 4 small promises shown under the buy buttons"),
   references: z.array(Reference).max(10).default([]),
   mode: agentMode.optional(),
+  rationale: Rationale.optional().describe("Decision trail from research and positioning; fill it so the style guide can show why the brand looks this way"),
 });
 
 export const Brand = BrandFields.extend({
@@ -225,6 +243,7 @@ export const BrandPatch = z
     trustPoints: z.array(TrustPoint).max(4),
     references: z.array(Reference).max(10),
     mode: agentMode,
+    rationale: RationaleBase.partial(),
   })
   .partial();
 

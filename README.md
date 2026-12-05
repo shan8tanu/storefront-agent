@@ -1,6 +1,18 @@
 # Storefront Agent
 
-Storefront Agent is a hosted MCP server that turns Claude into a brand-building agent. Give it a brief such as "create a coffee brand", and it researches how brands in that category look, designs an original brand, generates product images, creates the products in Shopify, and publishes a product page with add to cart and Shopify checkout. The engine is category-agnostic: coffee, bags and knitwear are sample data, not special cases.
+Storefront Agent is a hosted MCP server that turns Claude into a brand-building agent. Give it a brief such as "create a coffee brand", and it researches how brands in that category look, designs an original brand, generates product images, creates the products in Shopify, and publishes a product page with add to cart and Shopify checkout. The engine is category-agnostic: coffee, bags, knitwear and hot sauce are sample data, not special cases.
+
+Landing page, with the connector URL, the sample brands and example prompts: https://storefront-agent.msc-test.workers.dev
+
+## Features
+
+- **Research.** `research_brands` reads 2 to 8 reference homepages and returns palettes, fonts, headings, tone samples and price bands. Claude uses the patterns and writes original names and copy.
+- **Brand system.** Palette (contrast checked), Google Fonts, shape, voice, imagery rules and an SVG logo. Every page restyles from it, and each brand gets a style guide.
+- **Decision trail.** Each brand can store its rationale: what the research found, the gap, the names considered and why one won. The style guide shows it near the top under "Why this brand", next to the brands that were looked at.
+- **Images with a self-check.** `generate_image` returns a 512px preview with the result, so Claude looks at each packshot. If the label text is wrong or doesn't match the wordmark, the playbook has it regenerate once with a more specific description. The other shots for a product are requested in parallel.
+- **Copy lint.** Every tool that writes copy returns `copy_warnings` for em dashes, exclamation marks and a list of overused phrases ("elevate", "curated", "not just", "hits different" and others), with where each one is. Claude fixes them with the update tools before finishing.
+- **Real Shopify products and checkout.** Products, variants and images are created through the Admin API. The page reads them live, the cart uses the Storefront API, and checkout is Shopify's.
+- **Two modes.** Autopilot or guided, described below.
 
 ## Try it
 
@@ -44,6 +56,7 @@ Pages already on the server:
 - [Kaapi Club](https://storefront-agent.msc-test.workers.dev/b/kaapi-club/p/chikmagalur-chaos-blend) (coffee) · [style guide](https://storefront-agent.msc-test.workers.dev/b/kaapi-club/style)
 - [Thaila](https://storefront-agent.msc-test.workers.dev/b/thaila/p/campus-sling) (bags) · [style guide](https://storefront-agent.msc-test.workers.dev/b/thaila/style)
 - [Oonu](https://storefront-agent.msc-test.workers.dev/b/oonu/p/dhauladhar-crewneck) (knitwear) · [style guide](https://storefront-agent.msc-test.workers.dev/b/oonu/style)
+- [Aanch](https://storefront-agent.msc-test.workers.dev/b/aanch/p/jolokia-45) (hot sauce) · [style guide](https://storefront-agent.msc-test.workers.dev/b/aanch/style)
 
 Each brand also has a shop at `/b/<brand>`.
 
@@ -88,14 +101,15 @@ The reviewer only prompts in Claude. Storefront Agent does not contain a second 
 | `create_brand` | Saves identity, palette, type, voice, imagery rules and logo. |
 | `update_brand` | Edits a brand in place. Nested objects merge. |
 | `get_brand` | Returns the saved brand plus style guide and shop URLs. |
-| `generate_image` | Generates one on-brand image and returns its public URL. |
+| `generate_image` | Generates one on-brand image, returns its public URL and a 512px preview Claude can look at. |
 | `list_images` | Lists images already generated for a brand, so they can be reused. |
 | `create_product` | Creates an ACTIVE Shopify product and publishes it to the Headless channel. |
 | `get_product` | Reads the product the storefront can see, including variant ids and prices. |
-| `set_product_images` | Replaces or appends the product gallery. First image is the main image. |
+| `set_product_images` | Sets the product gallery in the order given. Images already on the product are kept, not re-uploaded. |
 | `set_variant_images` | Attaches one image per option value (usually Colour), so the gallery follows the chip. |
-| `build_pdp` | Sets the subtitle and the 6–9 sections under the buy box. |
+| `build_pdp` | Sets the subtitle and the 5 to 7 sections under the buy box. |
 | `update_pdp` | Edits that layout with insert, remove, move or edit. |
+| `update_product` | Rewrites a product's title, description or type in Shopify, e.g. to fix copy warnings. |
 
 ## How Shopify is used
 
@@ -112,7 +126,7 @@ A brand is a vendor plus a `brand:<id>` tag on one development store. Stores can
 - **SSRF.** `research_brands` accepts https URLs only, rejects localhost, private hosts and raw IPs, caps redirects, and caps how much HTML and CSS it will read. Image references are limited to this server's own `/img/` URLs and `cdn.shopify.com`.
 - **Untrusted research.** Fetched pages are data. The playbook tells Claude to use patterns (palette, type, price band, tone) and to write original names, logos and copy.
 - **Stored XSS.** Product descriptions pass through an allowlist sanitiser (p, br, lists, strong/em/b/i, h3/h4, and links with an https href only) in `create_product` and again when the page renders, since a description can also be edited in Shopify admin. Every URL a brand stores (references, images) must be https, so `javascript:` and `data:` links are rejected. Logos go through an SVG allowlist.
-- **Showcase brands are read-only.** Kaapi Club, Thaila and Oonu carry `locked: true`. Every tool that changes a brand, its pages, products or images refuses them, so a stranger with the link can't deface the demo. The flag is toggled with `node scripts/lock-brands.mjs`, never through MCP.
+- **Showcase brands are read-only.** Kaapi Club, Thaila, Oonu and Aanch carry `locked: true`. Every tool that changes a brand, its pages, products or images refuses them, so a stranger with the link can't deface the demo. The flag is toggled with `node scripts/lock-brands.mjs`, never through MCP.
 - **Tests.** `npm test` (vitest) covers the sanitisers, schema rules, research host blocking and money helpers. `npm run deploy` runs it first.
 - **Cost.** Image generation is capped at 40 images per brand per day and 150 per day across brands. One brand is about 8–12 images.
 - **No invented proof.** Reviews render an empty state. The playbook forbids invented reviews, ratings, stock counts and certifications, and it forbids repeating the trust points inside the benefits section.

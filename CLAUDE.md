@@ -12,7 +12,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 
 ## Live
 - Worker: https://storefront-agent.msc-test.workers.dev   (worker name `storefront-agent`; MCP endpoint: /mcp, authless by design)
-- Sample brands: /b/kaapi-club/p/chikmagalur-chaos-blend · /b/thaila/p/campus-sling · /b/oonu/p/dhauladhar-crewneck · /b/aanch/p/jolokia-45 (+ /style for each, /b/<brand> shop). kaapi-club, thaila and oonu are locked; aanch is NOT locked yet (Prompt 3 fixes its packaging, then locks it).
+- Sample brands: /b/kaapi-club/p/chikmagalur-chaos-blend · /b/thaila/p/campus-sling · /b/oonu/p/dhauladhar-crewneck · /b/aanch/p/jolokia-45 (+ /style for each, /b/<brand> shop). All four are locked (aanch since Prompt 3, after its packaging fix). The landing page at / lists every brand in `brands:index` (locked ones first, max 24).
 - **Renamed from Brand Forge (Dec 5).** The old address https://brandforge.msc-test.workers.dev is now a redirect-only worker named `brandforge` (`legacy-redirect/`). Every path and query goes to the same place on the new host: 301 for GET/HEAD, 308 for other methods so POST /mcp keeps its body. Verified: old /b/... and /img/... links, and MCP initialize/tools/list through it. **Delete it after the assignment is submitted:** `npx wrangler delete --config legacy-redirect/wrangler.jsonc` (the old Shopify secrets are still attached to it until then).
 - Old resource names kept on purpose (renaming storage risks data loss): R2 bucket `brandforge-images`, KV namespace id `26d9384164c4428e99699c955840274f` (binding `BRANDS`), local folder `C:\Users\shant\Downloads\brandforge`.
 - Stored absolute URLs (21 image URLs in the 4 `pdp:*` keys) were rewritten to the new host with `node scripts/migrate-base-url.mjs` (dry run by default, `--apply` to write; it writes KV directly, so locked brands too). Brand records, `brands:index` and R2 held no absolute URLs: image URLs are built from `PUBLIC_BASE_URL` at read time.
@@ -34,6 +34,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | Review fixes (8 findings) | Done, deployed, verified (see "Code review findings") |
 | Next 1: Rename to Storefront Agent | Done, deployed, verified: new worker + 3 secrets, KV URLs migrated, 4 PDPs and style guides 200, 145/145 PDP images 200, add to cart + checkout opens (en-in, headless channel), /mcp ping + tools/list (15 tools), old-host redirects |
 | Next 2: Agent modes (autopilot + guided) | Done, deployed, verified on live /mcp: instructions mention both modes; brand_playbook() has step 0 + G1–G6 + autopilot lines, (guided) has G1–G6 and no step 0, (autopilot) has no checkpoints, (turbo) errors; launch_brand has `mode` (default ask); create_brand/update_brand accept optional `mode`. 50 tests incl. in-memory MCP round trips. Not yet tried in a real Claude chat (owner's manual test) |
+| Next 3: Landing page, decision trail, self-check, copy quality | Done, deployed, verified: landing page at 375 and desktop; style guides show "Why this brand"; generate_image returns a 512x512 JPEG block (~26 KB); sticky bar only after 300px AND buttons out of view (real wheel scrolls at 375); no em dashes on any rendered page; lint clean on all 4 brands, PDPs and products; Aanch packshot + lifestyle + flatlay regenerated with the real wordmark and locked. 74 tests. copy_warnings not seen live on a dirty input (all brands are locked; covered by unit tests) |
 
 ## Commands (Windows, PowerShell; repo at C:\Users\shant\Downloads\brandforge)
 - `npm run dev` (wrangler dev; KV, R2 and AI bindings are `remote: true` → local runs read/write PRODUCTION storage)
@@ -55,6 +56,11 @@ The owner wants to understand everything built (they'll explain it in an intervi
 - Icons in benefits/trustPoints are a named enum (src/render/icons.ts), never emoji.
 - Contrast check: text/bg and onPrimary/primary must be >= 4.5:1 (create_brand rejects otherwise).
 - **Playbook modes**: steps live once in `STEPS` (src/mcp/playbook.ts), each with optional `guided` (G1–G6) and `autopilot` lines; `playbookFor(mode?)` renders all three doors. Edit the steps there, never a copy. `Brand.mode` is optional and settable via create_brand/update_brand (unlike `locked`).
+- **Copy lint** (`src/brand/lint.ts`): tools return `copy_warnings` (never block). It skips design tokens, imagery, voice do/don't, references and rationale. `update_product` exists so product copy can be fixed.
+- **set_product_images**: images already on the product are matched by file name (`/img/<uuid>.jpg` and its CDN copy share it) and kept; the gallery is then reordered with `productReorderMedia` (async job, takes a few seconds). Media still processing have no URL yet, so passing them right after upload re-uploads them (harmless, same image).
+- **Landing page repo link**: set `REPO_URL` in wrangler.jsonc `vars` once the GitHub repo is public; the link is hidden until then.
+- vitest loads `src/render/cart.js` as text through `vitest.config.ts` (same as wrangler's Text rule), so render tests can import layout.
+- Browser pane: when it's hidden or the app window isn't in view, the page renders no frames, so IntersectionObserver and scroll events don't fire from scripted scrollTo. Use real wheel scrolls with screenshots to test scroll behaviour.
 - Tests can drive the real MCP server: `InMemoryTransport.createLinkedPair()` + `Client` from `@modelcontextprotocol/client` 2.4.0 (devDependency, must match the server version); see test/playbook.test.ts.
 - wrangler rule loads imports ending in `cart.js` as text: don't name another module cart.js.
 - When wrangler asks "add binding on your behalf?", answer no (it created a duplicate R2 binding once).

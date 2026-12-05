@@ -63,6 +63,18 @@ const CSS = `
 .ref{padding:1.15rem 1.25rem;border:var(--border-w) solid var(--border);border-radius:var(--radius-card)}
 .ref a{font-weight:700;word-break:break-all}
 .ref ul{margin:.6rem 0 0;padding-left:1.1rem;color:var(--muted)}
+.why{display:grid;gap:2rem}
+@media (min-width:900px){.why{grid-template-columns:1fr 1fr}}
+.why h3{margin-top:0}
+.why ul{margin:0;padding-left:1.1rem}
+.why li{margin-bottom:.45rem}
+.why-gap{font-size:1.1rem;max-width:40rem;margin:0}
+.names{list-style:none;padding:0;margin:0;display:grid;gap:.6rem}
+.names li{padding:.75rem .9rem;border:var(--border-w) solid var(--border);border-radius:var(--radius-card)}
+.names li.chosen{border-color:var(--text);border-width:2px}
+.names strong{display:block}
+.names .pick{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-left:.4rem}
+.why-full{grid-column:1/-1}
 .favicon-demo{display:flex;align-items:center;gap:1rem}
 .favicon-demo img{width:64px;height:64px}
 `;
@@ -71,6 +83,46 @@ function ratioBadge(fg: string, bg: string, label: string): string {
   const r = contrastRatio(fg, bg);
   const pass = r >= 4.5;
   return `<span class="ratio ${pass ? "pass" : "fail"}" title="${esc(label)}">${r.toFixed(2)}:1 ${pass ? "AA" : r >= 3 ? "AA large" : "low"}</span>`;
+}
+
+function referencesHtml(brand: Brand): string {
+  return `<div class="refs">${brand.references
+    .map(
+      (r) => `<div class="ref">${
+        // Defence in depth for brands stored before references were https-only.
+        /^https:\/\//i.test(r.url)
+          ? `<a href="${esc(r.url)}" rel="noopener nofollow" target="_blank">${esc(r.url)}</a>`
+          : `<span>${esc(r.url)}</span>`
+      }${r.takeaways.length ? `<ul>${r.takeaways.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`,
+    )
+    .join("")}</div>`;
+}
+
+/** Decision trail near the top of the style guide: what the research found, the gap, the names considered. */
+function whyThisBrand(brand: Brand): string {
+  const r = brand.rationale;
+  if (!r && !brand.references.length) return "";
+  const chosen = r?.chosen.trim().toLowerCase();
+  const parts: string[] = [];
+  if (r) {
+    parts.push(`<div class="why-full"><h3>The gap</h3><p class="why-gap">${esc(r.gap)}</p></div>`);
+    if (r.landscape.length) {
+      parts.push(`<div><h3>What the research found</h3><ul>${r.landscape.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`);
+    }
+    const names = r.nameOptions.length ? r.nameOptions : [{ name: r.chosen, why: r.why }];
+    parts.push(`<div><h3>Names considered</h3><ul class="names">${names
+      .map((n) => {
+        const isChosen = n.name.trim().toLowerCase() === chosen;
+        return `<li${isChosen ? ' class="chosen"' : ""}><strong>${esc(n.name)}${isChosen ? '<span class="pick">Chosen</span>' : ""}</strong>${esc(n.why)}</li>`;
+      })
+      .join("")}</ul></div>`);
+    parts.push(`<div class="why-full"><h3>Why ${esc(r.chosen)}</h3><p class="why-gap">${esc(r.why)}</p></div>`);
+  }
+  if (brand.references.length) parts.push(`<div class="why-full"><h3>Brands we looked at</h3>${referencesHtml(brand)}</div>`);
+  return `<section class="sg-section" aria-labelledby="sg-why">
+    <h2 class="display" id="sg-why">Why this brand</h2>
+    <div class="why">${parts.join("")}</div>
+  </section>`;
 }
 
 export function renderStyleGuide(env: Env, brand: Brand): string {
@@ -100,6 +152,8 @@ export function renderStyleGuide(env: Env, brand: Brand): string {
       <a class="sg-pill" href="${esc(brandPath(brand))}">View shop &rarr;</a>
     </div>
   </header>
+
+  ${whyThisBrand(brand)}
 
   <section class="sg-section" aria-labelledby="sg-story">
     <h2 class="display" id="sg-story">Story</h2>
@@ -185,25 +239,6 @@ export function renderStyleGuide(env: Env, brand: Brand): string {
     </dl>
   </section>
 
-  ${
-    brand.references.length
-      ? `<section class="sg-section" aria-labelledby="sg-refs">
-    <h2 class="display" id="sg-refs">References</h2>
-    <div class="refs">${brand.references
-      .map(
-        (r) => `<div class="ref">${
-          // Defence in depth for brands stored before references were https-only.
-          /^https:\/\//i.test(r.url)
-            ? `<a href="${esc(r.url)}" rel="noopener nofollow" target="_blank">${esc(r.url)}</a>`
-            : `<span>${esc(r.url)}</span>`
-        }${
-          r.takeaways.length ? `<ul>${r.takeaways.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""
-        }</div>`,
-      )
-      .join("")}</div>
-  </section>`
-      : ""
-  }
 </div>`;
 
   return renderLayout({

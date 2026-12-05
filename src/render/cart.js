@@ -306,7 +306,8 @@
 
     linesEl.innerHTML = lines.map(lineHtml).join("");
     emptyEl.hidden = lines.length > 0;
-    subtotalEl.textContent = cart && lines.length ? money(cart.cost.subtotalAmount) : "—";
+    subtotalEl.textContent =
+      cart && lines.length ? money(cart.cost.subtotalAmount) : money({ amount: "0", currencyCode: cart?.cost?.subtotalAmount?.currencyCode || "INR" });
     checkoutBtn.disabled = lines.length === 0;
 
     if (focusKey) {
@@ -595,14 +596,27 @@
     });
 
     // ----- sticky mobile bar -----
+    // Shown only when both hold: the shopper has scrolled at least STICKY_MIN_SCROLL px, and the main
+    // Add to cart / Buy now row is out of view. Either alone flickers: the row can be off-screen at load
+    // on short phones, and a small scroll shouldn't cover the page with a second button.
+    const STICKY_MIN_SCROLL = 300;
     const actions = $("[data-actions]", form);
     if (stickyBar && actions && "IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => {
-        const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      let actionsVisible = true;
+      let shown = false;
+      const update = () => {
+        const show = !actionsVisible && window.scrollY >= STICKY_MIN_SCROLL;
+        if (show === shown) return;
+        shown = show;
         stickyBar.classList.toggle("is-visible", show);
         stickyBar.inert = !show;
         stickyBar.setAttribute("aria-hidden", String(!show));
+      };
+      new IntersectionObserver(([entry]) => {
+        actionsVisible = entry.isIntersecting;
+        update();
       }).observe(actions);
+      window.addEventListener("scroll", update, { passive: true });
     }
 
     syncProductUi = () => renderVariant(current);

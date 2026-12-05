@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { httpsUrl, slug } from "../../brand/schema";
+import { copyWarningsResult, lintCopy } from "../../brand/lint";
 import { getEditableBrand } from "../../brand/store";
 import type { Env } from "../../env";
 import { adminGraphql, adminProductUrl, getPublicationId } from "../../shopify/admin";
@@ -33,6 +34,15 @@ const PRODUCT_SET = `
         }
       }
       userErrors { field message code }
+    }
+  }
+`;
+
+const PRODUCT_UPDATE = `
+  mutation UpdateProduct($product: ProductUpdateInput!) {
+    productUpdate(product: $product) {
+      product { id handle title productType }
+      userErrors { field message }
     }
   }
 `;
@@ -237,6 +247,10 @@ export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
         pdp_url: urls.pdp(brand.id, product.handle),
         shop_url: urls.shop(brand.id),
         admin_url: adminProductUrl(env, product.legacyResourceId),
+        ...copyWarningsResult(
+          lintCopy({ title: input.title, product_type: input.product_type, description_html: descriptionHtml, options: input.options }),
+          "update_product",
+        ),
         next: "build_pdp with this handle to add the subtitle and content sections.",
         images: product.media.nodes.map((m) => ({ id: m.id, status: m.status })),
         variants: product.variants.nodes.map((v) => ({
@@ -286,6 +300,65 @@ export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
           price: v.price,
           compare_at_price: v.compareAtPrice,
         })),
+      });
+    },
+  );
+
+  server.registerTool(
+    "update_product",
+    {
+      title: "Update product copy",
+      description: [
+        "Edits an existing product's customer-facing copy in Shopify: title, description_html and/or product_type. Pass only what changes.",
+        "Use it to fix copy_warnings from create_product, or when the user asks to reword the product. Options, variants, prices and images are not changed here (images: set_product_images).",
+        "description_html follows the same rules as create_product: simple formatting tags only; anything else is removed.",
+        "The handle and product page URL stay the same. Returns the updated title and pdp_url, plus copy_warnings if the new copy still has issues.",
+      ].join(" "),
+      annotations: { idempotentHint: true, destructiveHint: false },
+      inputSchema: z.object({
+        brand_id: slug.describe("Brand that sells the product"),
+        handle: z.string().min(1).describe("Product handle from create_product"),
+        title: z.string().trim().min(1).max(120).optional(),
+        description_html: z.string().max(20000).optional(),
+        product_type: z.string().trim().max(80).optional(),
+      }),
+    },
+    async ({ brand_id, handle, title, description_html, product_type }) => {
+      if (title === undefined && description_html === undefined && product_type === undefined) {
+        throw new Error("Nothing to update: pass title, description_html or product_type.");
+      }
+      await getEditableBrand(env, brand_id);
+      const existing = await getProductByHandle(env, handle);
+      if (!existing) throw new Error(`No product "${handle}" is visible on the storefront.`);
+      if (!existing.tags.includes(`brand:${brand_id}`)) {
+        throw new Error(`Product "${handle}" belongs to a different brand (it isn't tagged brand:${brand_id}).`);
+      }
+      const descriptionHtml = description_html === undefined ? undefined : sanitizeHtml(description_html);
+      const { productUpdate } = await adminGraphql<{
+        productUpdate: {
+          product: { id: string; handle: string; title: string; productType: string } | null;
+          userErrors: { field: string[] | null; message: string }[];
+        };
+      }>(env, PRODUCT_UPDATE, {
+        product: { id: existing.id, title, descriptionHtml, productType: product_type },
+      });
+      if (productUpdate.userErrors.length || !productUpdate.product) {
+        throw new Error(`Shopify rejected the update: ${productUpdate.userErrors.map((e) => e.message).join("; ") || "no product returned"}`);
+      }
+      const after = {
+        title: productUpdate.product.title,
+        product_type: productUpdate.product.productType,
+        description_html: descriptionHtml ?? existing.descriptionHtml,
+      };
+      return json({
+        handle: productUpdate.product.handle,
+        title: after.title,
+        changed: [title !== undefined && "title", description_html !== undefined && "description_html", product_type !== undefined && "product_type"].filter(Boolean),
+        ...(descriptionHtml !== undefined && descriptionHtml !== description_html && {
+          description_note: "Unsupported HTML was removed from description_html (only simple formatting tags are kept).",
+        }),
+        pdp_url: urls.pdp(brand_id, handle),
+        ...copyWarningsResult(lintCopy(after), "update_product"),
       });
     },
   );

@@ -1,5 +1,5 @@
 import type { Env } from "../env";
-import type { GeneratedImage } from "./provider";
+import { toBase64, type GeneratedImage } from "./provider";
 
 const PREFIX = "images/";
 const EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
@@ -97,6 +97,30 @@ export async function recordGeneration(env: Env, brandId: string, usage: { brand
     env.BRANDS.put(k.brand, String(usage.brand + 1), ttl),
   ]);
   return { brand: usage.brand + 1, total: usage.total + 1 };
+}
+
+// ---------- preview for the agent ----------
+
+const PREVIEW_MAX_BYTES = 150_000;
+
+/**
+ * A small JPEG (512px wide) of a generated image, base64, for an MCP image content block so the agent can
+ * look at what it made. Returns null if it can't be made small enough or the transform fails: the preview
+ * is a convenience and must never fail the generation.
+ */
+export async function previewJpeg(env: Env, bytes: Uint8Array): Promise<{ data: string; bytes: number } | null> {
+  try {
+    for (const quality of [72, 55, 40]) {
+      const out = await env.IMAGE_TRANSFORMS.input(new Response(bytes).body!)
+        .transform({ width: 512, fit: "scale-down" })
+        .output({ format: "image/jpeg", quality });
+      const jpeg = new Uint8Array(await new Response(out.image()).arrayBuffer());
+      if (jpeg.length <= PREVIEW_MAX_BYTES) return { data: toBase64(jpeg), bytes: jpeg.length };
+    }
+  } catch (err) {
+    console.error(JSON.stringify({ message: "preview failed", error: String(err) }));
+  }
+  return null;
 }
 
 // ---------- reference images ----------

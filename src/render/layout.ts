@@ -181,7 +181,7 @@ const cartDrawer = `
       <ul class="cart-lines" data-cart-lines></ul>
     </div>
     <div class="drawer-foot">
-      <div class="subtotal"><span>Subtotal</span><strong data-cart-subtotal>&mdash;</strong></div>
+      <div class="subtotal"><span>Subtotal</span><strong data-cart-subtotal>₹0</strong></div>
       <p class="fine">Shipping and taxes calculated at checkout.</p>
       <button type="button" class="btn btn-primary btn-block" data-checkout disabled><span class="btn-label">Checkout</span>${spinner}</button>
       <p class="form-error" role="alert" data-cart-error hidden></p>

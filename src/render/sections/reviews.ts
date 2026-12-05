@@ -8,8 +8,8 @@ export function renderReviews(s: SectionOf<"reviews">, id: string, productTitle:
 <section class="sec-reviews" aria-labelledby="${id}">
   ${sectionHeading(s.heading ?? "Reviews", id)}
   <div class="reviews-empty">
-    <p class="display reviews-lead">No reviews yet &mdash; be the first</p>
-    <p>Tried ${esc(productTitle)}? Reviews are opening soon, and yours could be the first one here.</p>
+    <p class="display reviews-lead">No reviews yet</p>
+    <p>Tried ${esc(productTitle)}? Reviews open soon, and yours could be the first here.</p>
   </div>
 </section>`;
 }

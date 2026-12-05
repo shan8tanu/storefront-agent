@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { Brand, BrandFields, BrandPatch, formatZodError, ICON_NAMES, slug } from "../../brand/schema";
 import { getBrand, getEditableBrand, listBrands, saveBrand, slugify, uniqueBrandId } from "../../brand/store";
+import { copyWarningsResult, lintCopy } from "../../brand/lint";
 import { sanitizeSvg } from "../../brand/svg";
 import type { Env } from "../../env";
 import { fontWarnings } from "../../render/theme";
@@ -69,6 +70,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
         name: brand.name,
         ...brandLinks(urls, id),
         warnings,
+        ...copyWarningsResult(lintCopy(brand), "update_brand"),
         next: "create_product with this brand_id, then build_pdp.",
       });
     },
@@ -101,7 +103,13 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
       const brand = cleanLogo(parsed.data, warnings);
       if (changes.typography) warnings.push(...(await fontWarnings(brand)));
       await saveBrand(env, brand);
-      return json({ changed: Object.keys(changes), ...brandLinks(urls, brand.id), warnings, brand });
+      return json({
+        changed: Object.keys(changes),
+        ...brandLinks(urls, brand.id),
+        warnings,
+        ...copyWarningsResult(lintCopy(brand), "update_brand"),
+        brand,
+      });
     },
   );
 

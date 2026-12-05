@@ -3,6 +3,7 @@ import { z } from "zod";
 import { formatZodError, ICON_NAMES, PdpConfig, PdpOp, Sections, slug, type Section } from "../../brand/schema";
 import { getEditableBrand, getPdp, savePdp } from "../../brand/store";
 import type { Env } from "../../env";
+import { copyWarningsResult, lintCopy } from "../../brand/lint";
 import { getProductByHandle } from "../../shopify/storefront";
 import { json, type Urls } from "../urls";
 
@@ -69,7 +70,7 @@ export function registerPageTools(server: McpServer, env: Env, urls: Urls) {
       title: "Build product page",
       description: [
         "Creates (or fully replaces) the product page layout for one product: the subtitle under the title and the content sections shown below the buy box, in order.",
-        "Call after create_product. Pick 6-9 sections that suit the category: e.g. coffee = notes (tasting) + how_to (brew guide) + comparison; bags = notes (materials, dimensions) + how_to (care) + gallery_strip; sweaters = story (makers) + notes (fabric, fit) + how_to (care).",
+        "Call after create_product. Pick 5 to 7 sections that suit the category, and skip any that would not say something specific: e.g. coffee = notes (tasting) + how_to (brew guide) + comparison; bags = notes (materials, dimensions) + how_to (care) + gallery_strip; sweaters = story (makers) + notes (fabric, fit) + how_to (care).",
         SECTION_GUIDE,
         "The product must exist and be tagged with this brand. Returns pdp_url (share it), plus shop and style guide URLs.",
       ].join(" "),
@@ -100,6 +101,7 @@ export function registerPageTools(server: McpServer, env: Env, urls: Urls) {
         shop_url: urls.shop(brand_id),
         style_guide_url: urls.style(brand_id),
         sections: summary(pdp.sections),
+        ...copyWarningsResult(lintCopy({ subtitle: pdp.subtitle, sections: pdp.sections }), "update_pdp"),
       });
     },
   );
@@ -141,7 +143,11 @@ export function registerPageTools(server: McpServer, env: Env, urls: Urls) {
       const parsed = PdpConfig.safeParse(next);
       if (!parsed.success) throw new Error(`Update rejected: ${formatZodError(parsed.error)}`);
       await savePdp(env, parsed.data);
-      return json({ pdp_url: urls.pdp(brand_id, product_handle), sections: summary(parsed.data.sections) });
+      return json({
+        pdp_url: urls.pdp(brand_id, product_handle),
+        sections: summary(parsed.data.sections),
+        ...copyWarningsResult(lintCopy({ subtitle: parsed.data.subtitle, sections: parsed.data.sections }), "update_pdp"),
+      });
     },
   );
 }

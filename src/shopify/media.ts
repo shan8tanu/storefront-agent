@@ -6,7 +6,7 @@ interface ProductMedia {
   handle: string;
   title: string;
   tags: string[];
-  media: { nodes: { id: string }[] };
+  media: { nodes: { id: string; image?: { url: string } | null }[] };
 }
 
 const PRODUCT_BY_HANDLE = `
@@ -16,7 +16,16 @@ const PRODUCT_BY_HANDLE = `
       handle
       title
       tags
-      media(first: 100) { nodes { id } }
+      media(first: 100) { nodes { id ... on MediaImage { image { url } } } }
+    }
+  }
+`;
+
+const REORDER_MEDIA = `
+  mutation ReorderMedia($id: ID!, $moves: [MoveInput!]!) {
+    productReorderMedia(id: $id, moves: $moves) {
+      job { id }
+      mediaUserErrors { field message }
     }
   }
 `;
@@ -46,29 +55,64 @@ export async function getProductMedia(env: Env, handle: string): Promise<Product
   return data.productByIdentifier;
 }
 
+/**
+ * Sets the gallery to imageUrls, in that order.
+ * An image already on the product (same file name: an /img/<uuid>.jpg URL or its cdn.shopify.com copy) is kept,
+ * not uploaded again. Shopify would reuse the existing media for such a URL, so re-adding it and then detaching
+ * "the old media" in replace mode used to drop it from the gallery.
+ * replace: media not in imageUrls are detached (after the new ones are added, so the gallery is never empty).
+ * append: new images go after the current ones; images already there are skipped.
+ */
 export async function setProductImages(
   env: Env,
   product: ProductMedia,
   imageUrls: string[],
   mode: "replace" | "append",
 ) {
-  const before = product.media.nodes.map((m) => m.id);
-  const added = await adminGraphql<{
-    productUpdate: { product: { media: { nodes: { id: string; status: string; mediaContentType: string }[] } } };
-  }>(env, ADD_MEDIA, {
-    product: { id: product.id },
-    media: imageUrls.map((url) => ({ originalSource: url, mediaContentType: "IMAGE", alt: product.title })),
-  });
+  const before = product.media.nodes;
+  const existingFor = (url: string) => {
+    const name = fileName(url);
+    return name ? before.find((m) => fileName(m.image?.url ?? "") === name) : undefined;
+  };
+  const urls = [...new Set(imageUrls)];
+  const toAdd = urls.filter((u) => !existingFor(u));
+  const kept = new Set(urls.map((u) => existingFor(u)?.id).filter((id): id is string => !!id));
 
-  // Add first, then detach, so the product never shows an empty gallery.
-  if (mode === "replace" && before.length) {
-    await adminGraphql(env, DETACH_MEDIA, {
-      files: before.map((id) => ({ id, referencesToRemove: [product.id] })),
+  let nodes: { id: string; status: string; mediaContentType: string }[] = [];
+  if (toAdd.length) {
+    const added = await adminGraphql<{
+      productUpdate: { product: { media: { nodes: { id: string; status: string; mediaContentType: string }[] } } };
+    }>(env, ADD_MEDIA, {
+      product: { id: product.id },
+      media: toAdd.map((url) => ({ originalSource: url, mediaContentType: "IMAGE", alt: product.title })),
     });
+    const beforeIds = new Set(before.map((m) => m.id));
+    // New media come back after the existing ones, in the order they were sent.
+    nodes = added.productUpdate.product.media.nodes.filter((m) => !beforeIds.has(m.id));
+  }
+  const newIdFor = new Map(toAdd.map((u, i) => [u, nodes[i]?.id]));
+
+  const detach = mode === "replace" ? before.filter((m) => !kept.has(m.id)).map((m) => m.id) : [];
+  if (detach.length) {
+    await adminGraphql(env, DETACH_MEDIA, { files: detach.map((id) => ({ id, referencesToRemove: [product.id] })) });
   }
 
-  const nodes = added.productUpdate.product.media.nodes.filter((m) => mode === "append" || !before.includes(m.id));
-  return { removed: mode === "replace" ? before.length : 0, media: nodes };
+  // Put the gallery in the requested order (append: after the media that were already there).
+  const ordered = urls.map((u) => existingFor(u)?.id ?? newIdFor.get(u)).filter((id): id is string => !!id);
+  const offset = mode === "append" ? before.filter((m) => !kept.has(m.id)).length : 0;
+  const finalOrder = mode === "append" ? [...before.map((m) => m.id).filter((id) => !kept.has(id)), ...ordered] : ordered;
+  const current = mode === "append" ? [...before.map((m) => m.id), ...nodes.map((n) => n.id)] : [...before.map((m) => m.id).filter((id) => kept.has(id)), ...nodes.map((n) => n.id)];
+  if (kept.size && finalOrder.some((id, i) => current[i] !== id)) {
+    const moves = ordered.map((id, i) => ({ id, newPosition: String(offset + i) }));
+    const res = await adminGraphql<{ productReorderMedia: { mediaUserErrors: { message: string }[] } }>(env, REORDER_MEDIA, {
+      id: product.id,
+      moves,
+    });
+    const errs = res.productReorderMedia.mediaUserErrors;
+    if (errs.length) throw new Error(`Images were set but could not be reordered: ${errs.map((e) => e.message).join("; ")}`);
+  }
+
+  return { removed: detach.length, kept: kept.size, media: nodes };
 }
 
 interface VariantMediaNode {

@@ -1,12 +1,13 @@
 import { Hono } from "hono";
 import { createMcpHandler } from "agents/mcp/server";
 import { slug } from "./brand/schema";
-import { getBrand, getPdp } from "./brand/store";
+import { getBrand, getPdp, listBrands } from "./brand/store";
 import type { Env } from "./env";
 import { serveImage } from "./images/store";
 import { createMcpServer } from "./mcp/server";
 import { cartJsResponse } from "./render/assets";
 import { renderFavicon } from "./render/favicon";
+import { renderHome } from "./render/home";
 import { shopifyImage } from "./render/html";
 import { renderNeutralPage, renderNotFound } from "./render/layout";
 import { renderPdp } from "./render/pdp";
@@ -22,25 +23,28 @@ const brandNotFound = () =>
 /** Brand ids are slugs. Reject anything else before it reaches KV or a Storefront search query. */
 const isBrandId = (id: string) => slug.safeParse(id).success;
 
-app.get("/", (c) => {
+app.get("/", async (c) => {
   const mcpUrl = new URL("/mcp", c.req.url).toString();
-  return c.html(`<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Storefront Agent</title>
-  <style>
-    body { font: 16px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1.25rem; color: #1a1a1a; }
-    code { background: #f2f2f2; padding: 0.15em 0.4em; border-radius: 4px; }
-  </style>
-</head>
-<body>
-  <h1>Storefront Agent</h1>
-  <p>An MCP server that lets Claude act as a brand-building agent: research a category, invent a brand and its design system, create products in Shopify, and publish a shoppable product page.</p>
-  <p>MCP endpoint (Streamable HTTP, no auth): <code>${mcpUrl}</code></p>
-</body>
-</html>`);
+  const index = await listBrands(c.env);
+  const full = await Promise.all(index.map((e) => getBrand(c.env, e.id).catch(() => null)));
+  // Showcase (locked) brands first, then the rest, newest first. Capped so the page stays light.
+  const ordered = index
+    .map((e, i) => ({ e, locked: !!full[i]?.locked }))
+    .sort((a, b) => Number(b.locked) - Number(a.locked) || b.e.createdAt.localeCompare(a.e.createdAt))
+    .slice(0, 24);
+  const brands = await Promise.all(
+    ordered.map(async ({ e }) => {
+      const [p] = await productsForBrand(c.env, e.id, 1).catch(() => []);
+      return {
+        id: e.id,
+        name: e.name,
+        category: e.category,
+        product: p ? { handle: p.handle, title: p.title, image: p.featuredImage?.url } : undefined,
+      };
+    }),
+  );
+  c.header("Cache-Control", "public, max-age=60");
+  return c.html(renderHome({ mcpUrl, brands, repoUrl: c.env.REPO_URL || undefined }));
 });
 
 app.get("/assets/cart.js", (c) => cartJsResponse(c.req.query("v")));

@@ -3,15 +3,22 @@ import type { Brand } from "../brand/schema";
 export const IMAGE_KINDS = ["packshot", "lifestyle", "detail", "texture", "flatlay"] as const;
 export type ImageKind = (typeof IMAGE_KINDS)[number];
 
+/**
+ * Realism cues: natural daylight, lived-in Indian settings, candid handheld framing, small imperfections and
+ * believable props. Studio drama (hard spotlights, smoke, glossy reflections) only comes in if the brand's own
+ * imagery style asks for it, via the Style line.
+ */
 const KIND_TEMPLATES: Record<ImageKind, (subject: string, brand: Brand) => string> = {
   packshot: (s) =>
-    `Studio product photograph of ${s}. Seamless background, soft contact shadow, product centred and fully in frame, e-commerce catalogue lighting, crisp focus.`,
+    `Real product photograph of ${s} for an online shop. Plain seamless background, soft natural daylight from a large window, gentle contact shadow, product centred and fully in frame, true-to-life colours and material texture, crisp focus. It should look like a photo of a real object, not a 3D render.`,
   lifestyle: (s, b) =>
-    `Lifestyle photograph of ${s} in use in a realistic everyday setting in ${b.market}, matching the audience of a ${b.category} brand ("${b.tagline}"). Natural light, authentic and candid.`,
-  detail: (s) => `Macro close-up photograph of ${s}, showing the material and texture in fine detail. Shallow depth of field.`,
+    `Candid, handheld-style photograph of ${s} being used in a lived-in everyday place in ${b.market} (a home, a street, a cafe table or a work desk, whichever fits the audience of a ${b.category} brand: "${b.tagline}"). Natural daylight, believable everyday props, slight imperfections such as a crease, uneven light or a little clutter. Looks like a real moment, not a staged ad.`,
+  detail: (s) =>
+    `Macro close-up photograph of ${s} in natural daylight, showing the real material and texture with its small imperfections. Shallow depth of field.`,
   texture: (s) =>
     `Abstract background texture inspired by ${s}, in the brand's colours and materials. No product visible, suitable as a website section background.`,
-  flatlay: (s) => `Top-down flat lay photograph of ${s}, neatly arranged with a few complementary props on a flat surface.`,
+  flatlay: (s) =>
+    `Top-down photograph of ${s} on a real surface (a wooden table, a cotton cloth or a stone counter), with a few believable everyday props, natural daylight and a slightly imperfect, lived-in arrangement.`,
 };
 
 export interface PromptInput {

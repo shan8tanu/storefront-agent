@@ -48,6 +48,19 @@ describe("playbookFor", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 
+  it("every mode carries the writing rules, the 5 to 7 section layout, the packshot check and parallel images", () => {
+    for (const mode of [undefined, "autopilot", "guided"] as const) {
+      const text = playbookFor(mode);
+      expect(text, mode).toContain("Writing rules");
+      expect(text, mode).toContain("hits different");
+      expect(text, mode).toContain("5 to 7 sections");
+      expect(text, mode).toMatch(/Look at every packshot/);
+      expect(text, mode).toMatch(/in parallel, all in a single turn/);
+      expect(text, mode).toMatch(/rationale \(landscape, gap, nameOptions, chosen, why\)/);
+      expect(text, mode).toMatch(/copy_warnings/);
+    }
+  });
+
   it("uses no em dashes", () => {
     for (const mode of [undefined, "autopilot", "guided"] as const) expect(playbookFor(mode)).not.toContain("—");
     expect(SERVER_INSTRUCTIONS).not.toContain("—");

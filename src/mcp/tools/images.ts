@@ -11,6 +11,7 @@ import {
   LIMIT_TOTAL_PER_DAY,
   listImages,
   loadReference,
+  previewJpeg,
   recordGeneration,
   saveImage,
 } from "../../images/store";
@@ -37,6 +38,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
         "Write `subject` as a concrete physical description, e.g. 'a matte kraft-paper coffee pouch', 'a tan vegetable-tanned leather sling bag with a brass buckle', 'a rust hand-knitted wool crewneck sweater'.",
         "For product consistency, generate the packshot first, then pass its image_url in reference_image_urls for lifestyle/detail/flatlay shots.",
         "label_text: the brand name, only when the product has packaging. It is printed once, small, on the main label only. Omit it and the image has no text.",
+        "The result includes a 512px preview of the image as image content: look at it. For a packshot with a label, check the text is spelled right and matches the brand's wordmark; if not, regenerate once with a subject that describes the wordmark (font style, case, colour, logo mark).",
         `Each call takes roughly 5-20 s. Limits: ${LIMIT_PER_BRAND_PER_DAY} images per brand and ${LIMIT_TOTAL_PER_DAY} total per UTC day; reuse images (list_images) where you can.`,
       ].join(" "),
       inputSchema: z.object({
@@ -90,7 +92,8 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
 
       const saved = await saveImage(env, brand_id, img, { kind, subject, prompt, aspect, provider: provider.name });
       const after = await recordGeneration(env, brand_id, usage);
-      return json({
+      const preview = await previewJpeg(env, img.bytes);
+      const result = json({
         image_url: saved.url,
         prompt_used: prompt,
         kind,
@@ -101,7 +104,11 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
         seconds,
         bytes: img.bytes.length,
         usage_today: { brand: `${after.brand}/${LIMIT_PER_BRAND_PER_DAY}`, total: `${after.total}/${LIMIT_TOTAL_PER_DAY}` },
+        preview: preview ? `attached below as a 512px JPEG (${Math.round(preview.bytes / 1024)} KB)` : "not available; open image_url to check it",
       });
+      return preview
+        ? { content: [...result.content, { type: "image" as const, data: preview.data, mimeType: "image/jpeg" }] }
+        : result;
     },
   );
 
@@ -127,6 +134,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
       title: "Set product images",
       description: [
         "Changes a product's image gallery in Shopify after it was created. mode 'replace' (default) swaps the whole gallery for image_urls in that order (first = main image); 'append' adds them to the end.",
+        "Images already on the product (its cdn.shopify.com URL or the /img URL it was uploaded from) are kept, not uploaded again, and the gallery is put in the order you pass. So to drop or reorder images, pass the full list you want with mode replace.",
         "Use this after generate_image to put packshot, lifestyle, detail and flatlay shots on the product. Shopify downloads the images asynchronously, so they can take a few seconds to appear on the product page.",
         "Returns the new media ids with their processing status and the pdp_url.",
       ].join(" "),
@@ -154,6 +162,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
         handle,
         mode,
         removed: result.removed,
+        kept: result.kept,
         media: result.media.map((m) => ({ id: m.id, status: m.status })),
         pdp_url: urls.pdp(brand_id, handle),
       });

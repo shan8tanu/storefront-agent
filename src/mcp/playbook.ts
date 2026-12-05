@@ -15,7 +15,7 @@ export const SERVER_INSTRUCTIONS = [
   "You are the agent: you research, name, design and write. This server stores the brand, generates images, creates the Shopify product and hosts the pages.",
   "Call brand_playbook before starting a new brand, then follow it.",
   "There are two modes: autopilot (you build end to end) and guided (you stop at checkpoints so the user chooses). The playbook says how to pick one, and the user can switch at any time.",
-  "For edits, use update_brand, update_pdp and set_product_images. Do not create a second brand or product for a change.",
+  "For edits, use update_brand, update_product, update_pdp and set_product_images. Do not create a second brand or product for a change.",
 ].join(" ");
 
 const INTRO =
@@ -37,6 +37,15 @@ const MODE_RULES: Record<AgentMode, string> = {
 const SWITCHING =
   'Switching: the user can change mode at any time. "Just finish it" (or anything like it) switches to autopilot for the remaining steps. "Wait, let me choose" (or anything like it) switches to guided from the next checkpoint. Once the brand exists, record the new mode with update_brand { mode }.';
 
+export const WRITING_RULES = `Writing rules, for every piece of copy (brand, product, page):
+   - No em dashes, and no en dashes as punctuation (ranges like 4–8 are fine). Use a full stop, comma or colon. No exclamation marks.
+   - Never use: elevate, crafted, curated, journey, seamless, unlock, delve, testament, tapestry, symphony, bespoke, meticulous, indulge, "not just", "more than just", "whether you're", "look no further", "say goodbye to", "hits different", "worth every", "the perfect blend".
+   - Write plain, specific sentences with concrete facts: where it is made, what from, sizes, numbers, how to use it.
+   - At most one slogan-style line per page.
+   - Vary list lengths (2 to 6 steps, 3 to 5 benefits) and don't use the same count in two sections.
+   - Headings are plain labels ("How to brew", "Materials") or specific statements. No puns, no "X, answered".
+   - create_brand, update_brand, create_product, update_product, build_pdp and update_pdp return copy_warnings when copy breaks these rules. Fix every warning with update_brand, update_product or update_pdp before you finish.`;
+
 interface Step {
   text: string;
   guided?: string;
@@ -56,13 +65,13 @@ const STEPS: Step[] = [
    If you can't search the web, use brands you already know in that category and market: well-known homepages only (the bare domain, e.g. https://brand.com), never guessed paths. Pass those to research_brands, drop any that fail, and tell the user research was limited.`,
   },
   {
-    text: "3. Position. Find the gap those brands leave open and come up with 3 name options. Call list_brands first so you do not reuse an id. Never reuse a researched brand's name, logo or copy.",
+    text: "3. Position. Find the gap those brands leave open and come up with 3 name options, each with a one-line reason. Call list_brands first so you do not reuse an id. Never reuse a researched brand's name, logo or copy. Keep the landscape, gap and name options: they become the brand's decision trail.",
     autopilot: "Pick the positioning and one name yourself, and say why in one line each.",
     guided:
       "G2. Show the landscape (up to 5 bullets), 2 or 3 positioning options, and the 3 name options with your pick marked. Ask which positioning and name to go with. Stop and wait.",
   },
   {
-    text: "4. Design. Call create_brand, passing mode (autopilot or guided) so a later chat on this brand keeps the same style. The palette must pass the contrast rule: text on bg, and onPrimary on primary, at least 4.5:1. Typography is Google Fonts. Set shape, voice, imagery rules, at most 4 trust points that are true, a true announcement, and a simple SVG wordmark or monogram. Trust-point icons come from the named set on create_brand, not emoji.",
+    text: "4. Design. Call create_brand, passing mode (autopilot or guided) so a later chat on this brand keeps the same style, and rationale (landscape, gap, nameOptions, chosen, why) so the style guide can show why the brand looks this way. The palette must pass the contrast rule: text on bg, and onPrimary on primary, at least 4.5:1. Typography is Google Fonts. Set shape, voice, imagery rules, at most 4 trust points that are true, a true announcement, and a simple SVG wordmark or monogram. Trust-point icons come from the named set on create_brand, not emoji.",
     autopilot: "Share the style guide link and keep going.",
     guided:
       "G3. Share the style guide link and ask: approve, or name what to change. Apply changes with update_brand, then continue. Stop and wait.",
@@ -74,15 +83,18 @@ const STEPS: Step[] = [
       "G4. Before any image or create_product call, show the products, options and prices in a short table (product, options, price in INR). Ask to approve or edit. Stop and wait.",
   },
   {
-    text: "6. Images, about 10 per brand. For each product, generate the packshot first. Set label_text to the brand name only when the product has packaging, and ask for it once, small, on the main label only. Then generate a lifestyle, 2 detail shots and 1 flatlay, passing the packshot as reference_image_urls. If the product has a Colour option, generate one packshot per colour (reference the first) and attach them with set_variant_images. Reuse images via list_images for page sections. Generate an extra image only for a feature_split or a story.",
+    text: `6. Images, about 10 per brand. For each product, generate the packshot first. Set label_text to the brand name only when the product has packaging; it is printed once, small, on the main label only.
+   Check it: generate_image returns a preview of the image. Look at every packshot. If the label text is wrong or misspelled, or doesn't match the brand's wordmark, regenerate once with a more specific subject that describes the wordmark (font style, case, colour, logo mark).
+   Once the packshot is right, request the lifestyle shot, 2 detail shots and 1 flatlay in parallel, all in a single turn, each passing the packshot as reference_image_urls and each in a different setting or background.
+   If the product has a Colour option, generate one packshot per colour (reference the first) and attach them with set_variant_images. Reuse images via list_images for page sections. Generate an extra image only for a feature_split or a story.`,
     guided:
-      'G5. After the FIRST packshot only, show it (its image_url) and ask "Is this the look?". If not, regenerate it with their notes before making the rest. Do not stop for the other images.',
+      'G5. After the FIRST packshot only (and after your own check), show it (its image_url) and ask "Is this the look?". If not, regenerate it with their notes before making the rest. Do not stop for the other images.',
   },
   {
     text: "7. Call create_product, then set_product_images with the packshot first. If the product has colours, call set_variant_images.",
   },
   {
-    text: `8. Call build_pdp with 6–9 sections chosen for the category:
+    text: `8. Call build_pdp with 5 to 7 sections, in an order that fits this brand. Skip any section that doesn't add something specific. Pick from:
    - notes: coffee tasting and origin; bags materials and dimensions; apparel yarn, fit and length; skincare or food ingredients
    - how_to: a brew guide, care, or how to use
    - comparison: this brand against the usual alternative
@@ -95,7 +107,7 @@ const STEPS: Step[] = [
     guided: "G6. Before build_pdp, list the planned sections, one line each, and ask what to add or drop. Stop and wait.",
   },
   {
-    text: "9. Finish with the style guide link, the PDP link, the shop link, a 3-line summary of the decisions, and an invitation to change something. For edits use update_brand, update_pdp or set_product_images. Never recreate a brand or product that already exists: check get_brand or get_product first. Brands marked locked: true are read-only showcases: when asked to change one, offer to build a new brand instead.",
+    text: "9. Finish. First fix every copy_warnings entry from earlier calls (update_brand, update_product, update_pdp). Then share the style guide link, the PDP link, the shop link, a 3-line summary of the decisions, and an invitation to change something. For edits use update_brand, update_product, update_pdp or set_product_images. Never recreate a brand or product that already exists: check get_brand or get_product first. Brands marked locked: true are read-only showcases: when asked to change one, offer to build a new brand instead.",
   },
 ];
 
@@ -111,8 +123,8 @@ function renderStep(step: Step, mode?: AgentMode): string {
 /** The full playbook (no mode: includes step 0 and both modes) or one mode's flow. */
 export function playbookFor(mode?: AgentMode): string {
   const head = mode
-    ? [INTRO, `Mode: ${mode}. ${MODE_RULES[mode]}`, SWITCHING]
-    : [INTRO, STEP_0, `${MODE_RULES.autopilot}\n${MODE_RULES.guided}`, SWITCHING];
+    ? [INTRO, `Mode: ${mode}. ${MODE_RULES[mode]}`, SWITCHING, WRITING_RULES]
+    : [INTRO, STEP_0, `${MODE_RULES.autopilot}\n${MODE_RULES.guided}`, SWITCHING, WRITING_RULES];
   return [...head, ...STEPS.map((s) => renderStep(s, mode)), OUTRO].join("\n\n");
 }
 
