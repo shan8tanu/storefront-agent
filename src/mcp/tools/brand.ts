@@ -50,6 +50,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
         `trustPoints icons must be one of: ${ICON_NAMES.join(", ")}.`,
         "Returns brand_id (a slug), style_guide_url and shop_url, plus warnings (e.g. a Google Font that failed to load). Share the style guide link with the user.",
       ].join(" "),
+      annotations: { idempotentHint: false, destructiveHint: false },
       inputSchema: BrandFields.extend({
         slug: slug.optional().describe("Preferred brand id, e.g. 'kaapi-club'. Defaults to the name slugified; a suffix is added if taken."),
       }),
@@ -109,6 +110,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
       title: "Get brand",
       description:
         "Returns the full saved brand (palette, typography, voice, imagery rules, trust points...) plus its style guide and shop URLs. Read it before writing copy, planning images or editing, so you stay on-brand.",
+      annotations: { readOnlyHint: true },
       inputSchema: z.object({ brand_id: slug }),
     },
     async ({ brand_id }) => {
@@ -124,6 +126,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
       title: "List brands",
       description:
         "Lists every saved brand (id, name, category, created date) with style guide and shop URLs. Use it to find a brand_id when the user refers to a brand by name.",
+      annotations: { readOnlyHint: true },
     },
     async () => {
       const brands = await listBrands(env);

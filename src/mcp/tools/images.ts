@@ -14,7 +14,7 @@ import {
   recordGeneration,
   saveImage,
 } from "../../images/store";
-import { getProductMedia, setProductImages } from "../../shopify/media";
+import { getProductMedia, setProductImages, setVariantImages } from "../../shopify/media";
 import { json, type Urls } from "../urls";
 
 async function requireBrand(env: Env, brandId: string) {
@@ -36,7 +36,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
         "Kinds: packshot (studio catalogue shot, use first for every product), lifestyle (in use in a realistic Indian setting for the brand's audience), detail (macro of material/texture), texture (abstract background, no product), flatlay (top-down with props).",
         "Write `subject` as a concrete physical description, e.g. 'a matte kraft-paper coffee pouch', 'a tan vegetable-tanned leather sling bag with a brass buckle', 'a rust hand-knitted wool crewneck sweater'.",
         "For product consistency, generate the packshot first, then pass its image_url in reference_image_urls for lifestyle/detail/flatlay shots.",
-        "label_text: set it to print exact text on packaging (e.g. the brand name on a coffee bag); otherwise images contain no text at all.",
+        "label_text: the brand name, only when the product has packaging. It is printed once, small, on the main label only. Omit it and the image has no text.",
         `Each call takes roughly 5-20 s. Limits: ${LIMIT_PER_BRAND_PER_DAY} images per brand and ${LIMIT_TOTAL_PER_DAY} total per UTC day; reuse images (list_images) where you can.`,
       ].join(" "),
       inputSchema: z.object({
@@ -52,7 +52,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
           .trim()
           .max(40)
           .optional()
-          .describe("Exact text to print on the packaging/label, e.g. the brand name. Omit for no text."),
+          .describe("Exact text on the main label only, once and small, e.g. the brand name. Omit for no text."),
         reference_image_urls: z
           .array(z.string().url())
           .max(4)
@@ -111,6 +111,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
       title: "List brand images",
       description:
         "Lists images already generated for a brand (newest first) with url, kind, aspect and subject. Use it to reuse images in PDP sections or product galleries instead of generating new ones.",
+      annotations: { readOnlyHint: true },
       inputSchema: z.object({ brand_id: slug }),
     },
     async ({ brand_id }) => {
@@ -129,6 +130,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
         "Use this after generate_image to put packshot, lifestyle, detail and flatlay shots on the product. Shopify downloads the images asynchronously, so they can take a few seconds to appear on the product page.",
         "Returns the new media ids with their processing status and the pdp_url.",
       ].join(" "),
+      annotations: { destructiveHint: true },
       inputSchema: z.object({
         brand_id: slug,
         handle: z.string().min(1).describe("Product handle from create_product"),
@@ -155,6 +157,40 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
         media: result.media.map((m) => ({ id: m.id, status: m.status })),
         pdp_url: urls.pdp(brand_id, handle),
       });
+    },
+  );
+
+  const httpsUrl = z.string().url().refine((u) => u.startsWith("https://"), "must be https");
+
+  server.registerTool(
+    "set_variant_images",
+    {
+      title: "Attach images to variants",
+      description: [
+        "Gives each value of one option (usually Colour) its own image, so choosing Tan shows the tan bag and choosing Pine shows the pine sweater.",
+        "images maps an option value to an image URL, e.g. { \"Oatmeal\": \"https://…/oatmeal.jpg\", \"Rust\": \"https://…/rust.jpg\" }. Every variant with that value gets the image.",
+        "An image that is not already on the product is appended, then this call waits until Shopify marks it READY (a few seconds) before attaching it. Pass an image that is already in the gallery (the /img URL or the Shopify CDN URL) and it is reused, not uploaded again.",
+        "Generate one packshot per colour first, using the first packshot as reference_image_urls so only the colour changes. Then call this once with the whole map.",
+        "The product page swaps the main image when the shopper picks a variant that has one. Returns the media id and how many variants were covered for each value, plus pdp_url.",
+      ].join(" "),
+      inputSchema: z.object({
+        brand_id: slug,
+        handle: z.string().min(1).describe("Product handle from create_product"),
+        option_name: z.string().min(1).describe("The option these images illustrate, e.g. Colour"),
+        images: z
+          .record(z.string().trim().min(1), httpsUrl)
+          .describe("Option value to https image URL. One image is applied to every variant with that value."),
+      }),
+    },
+    async ({ brand_id, handle, option_name, images }) => {
+      await requireBrand(env, brand_id);
+      const product = await getProductMedia(env, handle);
+      if (!product) throw new Error(`No product with handle "${handle}".`);
+      if (!product.tags.includes(`brand:${brand_id}`)) {
+        throw new Error(`Product "${handle}" isn't tagged brand:${brand_id}.`);
+      }
+      const result = await setVariantImages(env, handle, option_name, images);
+      return json({ handle, ...result, pdp_url: urls.pdp(brand_id, handle) });
     },
   );
 }

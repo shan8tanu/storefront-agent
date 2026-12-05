@@ -22,6 +22,7 @@ export function createMcpServer(env: Env, origin: string): McpServer {
       title: "Ping",
       description:
         "Health check. Returns 'pong' and the server's current time (ISO 8601, UTC). Use it to confirm the Brand Forge server is reachable.",
+      annotations: { readOnlyHint: true },
     },
     async () => ({
       content: [{ type: "text", text: `pong (server time: ${new Date().toISOString()})` }],

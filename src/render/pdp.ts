@@ -142,7 +142,21 @@ export function renderPdp({ env, brand, product, pdp, related, requestedVariant 
     image: v.image?.url ?? null,
   }));
   const selected = pickInitialVariant(variants, requestedVariant);
-  const images = product.images.nodes;
+  // Lead with the selected variant's image so the first paint matches the selected colour.
+  const images = (() => {
+    const nodes = product.images.nodes;
+    if (!selected.image) return nodes;
+    const path = (url: string) => {
+      try {
+        return new URL(url).pathname;
+      } catch {
+        return url;
+      }
+    };
+    const idx = nodes.findIndex((img) => path(img.url) === path(selected.image!));
+    if (idx <= 0) return nodes;
+    return [nodes[idx], ...nodes.slice(0, idx), ...nodes.slice(idx + 1)];
+  })();
   const off = percentOff(selected.price.amount, selected.compareAtPrice?.amount);
   const hasRealOptions = !(product.options.length === 1 && product.options[0].optionValues.length === 1);
 

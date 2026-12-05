@@ -26,14 +26,14 @@ export function buildPrompt({ brand, subject, kind, labelText, hasReferences }: 
   const { style, background, props, avoid } = brand.imagery;
   const parts = [
     hasReferences
-      ? "Keep the product from the reference image exactly as it appears: same shape, colours, materials and details."
+      ? "Keep the product from the reference image: same shape, construction and materials. Change the colour only when the subject asks for a different one."
       : "",
     KIND_TEMPLATES[kind](subject.trim().replace(/\.$/, ""), brand),
     `Style: ${style}.`,
     kind === "texture" ? "" : `Background and setting: ${background}.`,
     props.length && kind !== "packshot" ? `Props: ${props.join(", ")}.` : "",
     labelText
-      ? `The packaging or label shows exactly the text "${labelText}" and no other text, letters or numbers anywhere in the image.`
+      ? `The text "${labelText}" appears exactly once, small, on the main label only. No other text, letters or numbers anywhere in the image.`
       : "No text, no logos, no watermarks anywhere in the image.",
     "No close-up faces of real people. No third-party brand logos.",
     avoid.length ? `Avoid: ${avoid.join(", ")}.` : "",

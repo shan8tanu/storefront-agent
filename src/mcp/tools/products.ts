@@ -164,6 +164,7 @@ export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
         "Variants are always purchasable (inventory policy CONTINUE). image_urls must be public https URLs; Shopify fetches them asynchronously.",
         "Returns the handle (pass it to build_pdp), product id, variant ids with option values and prices, publish status, pdp_url and the admin URL.",
       ].join(" "),
+      annotations: { idempotentHint: false, destructiveHint: false },
       inputSchema: createProductInput,
     },
     async (input) => {
@@ -247,6 +248,7 @@ export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
       title: "Get product (storefront view)",
       description:
         "Reads a product by handle through the Storefront API, i.e. exactly what the Headless storefront and product page can see: title, description, options, variants (ids, prices, compare-at, availability), and images. Returns found: false if the product doesn't exist or isn't published to the Headless storefront.",
+      annotations: { readOnlyHint: true },
       inputSchema: z.object({
         handle: z.string().min(1).describe("Product handle returned by create_product."),
       }),

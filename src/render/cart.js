@@ -610,8 +610,10 @@
     setQty(qtyInput.value);
     const requested = new URL(window.location.href).searchParams.get("variant");
     const fromUrl = requested && product.variants.find((v) => v.numericId === requested);
-    selectVariant(fromUrl || current, { updateUrl: false, smooth: false });
-    if (fromUrl) showVariantImage(fromUrl, null, false);
+    const initial = fromUrl || current;
+    selectVariant(initial, { updateUrl: false, smooth: false });
+    // selectVariant no-ops when the variant is already current, so open on its image explicitly.
+    showVariantImage(initial, null, false);
   }
 
   if (product) initProduct();

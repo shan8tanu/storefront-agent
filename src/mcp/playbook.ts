@@ -82,6 +82,7 @@ export function registerPlaybook(server: McpServer) {
       title: "Brand building playbook",
       description:
         "Returns the full playbook for designing a new brand and its shoppable product page. Call this before starting a new brand, then follow the steps. Read-only. For a mid-build reminder, call it again rather than guessing the order.",
+      annotations: { readOnlyHint: true },
     },
     async () => ({ content: [{ type: "text" as const, text: PLAYBOOK }] }),
   );

@@ -31,6 +31,7 @@ export function registerResearchTools(server: McpServer, env: Env, origin: strin
         "Safety: https only; localhost/private/IP and this server's host are rejected; redirects are followed carefully; HTML/CSS size is capped. One site failing (timeout, 403, bot wall) does not fail the whole call.",
         "Keep the call under ~30s; typically 3–6 URLs is enough.",
       ].join(" "),
+      annotations: { readOnlyHint: true },
       inputSchema: z.object({
         urls: z
           .array(z.string().url())
