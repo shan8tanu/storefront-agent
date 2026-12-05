@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { createMcpHandler } from "agents/mcp/server";
+import { slug } from "./brand/schema";
 import { getBrand, getPdp } from "./brand/store";
 import type { Env } from "./env";
 import { serveImage } from "./images/store";
@@ -17,6 +18,9 @@ const app = new Hono<{ Bindings: Env }>();
 
 const brandNotFound = () =>
   renderNeutralPage("Brand not found", "There's no brand at this address. Check the link and try again.");
+
+/** Brand ids are slugs. Reject anything else before it reaches KV or a Storefront search query. */
+const isBrandId = (id: string) => slug.safeParse(id).success;
 
 app.get("/", (c) => {
   const mcpUrl = new URL("/mcp", c.req.url).toString();
@@ -44,6 +48,7 @@ app.get("/assets/cart.js", (c) => cartJsResponse(c.req.query("v")));
 app.get("/img/*", (c) => serveImage(c.env, decodeURIComponent(c.req.path.slice("/img/".length))));
 
 app.get("/b/:brand/favicon.svg", async (c) => {
+  if (!isBrandId(c.req.param("brand"))) return c.notFound();
   const brand = await getBrand(c.env, c.req.param("brand"));
   if (!brand) return c.notFound();
   return c.body(renderFavicon(brand), 200, {
@@ -53,12 +58,14 @@ app.get("/b/:brand/favicon.svg", async (c) => {
 });
 
 app.get("/b/:brand/style", async (c) => {
+  if (!isBrandId(c.req.param("brand"))) return c.html(brandNotFound(), 404);
   const brand = await getBrand(c.env, c.req.param("brand"));
   if (!brand) return c.html(brandNotFound(), 404);
   return c.html(renderStyleGuide(c.env, brand));
 });
 
 app.get("/b/:brand", async (c) => {
+  if (!isBrandId(c.req.param("brand"))) return c.html(brandNotFound(), 404);
   const brand = await getBrand(c.env, c.req.param("brand"));
   if (!brand) return c.html(brandNotFound(), 404);
   const products = await productsForBrand(c.env, brand.id, 24);
@@ -68,6 +75,8 @@ app.get("/b/:brand", async (c) => {
 app.get("/b/:brand/p/:handle", async (c) => {
   const brandId = c.req.param("brand");
   const handle = c.req.param("handle");
+  if (!isBrandId(brandId)) return c.html(brandNotFound(), 404);
+  // Valid slug: safe to look up brand, product and siblings in parallel (a missing brand still 404s below).
   const [brand, product, pdp, siblings] = await Promise.all([
     getBrand(c.env, brandId),
     getProductByHandle(c.env, handle),
