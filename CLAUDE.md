@@ -25,7 +25,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | 2 Shopify admin + create_product/get_product | Done, committed |
 | 3 PDP + cart + checkout | Done, committed |
 | 4 Brand system, 10 section types, style guide, 3 brands | Done, committed |
-| 5 Image generation (Workers AI FLUX.2 klein 9B, R2, quota, set_product_images, icon enum) | Done + deployed; sample brand images live; commit with remaining Phase 5 files when ready |
+| 5 Image generation (Workers AI FLUX.2 klein 9B, R2, quota, set_product_images, icon enum) | Done, deployed, committed |
 | 6 research_brands | Done, deployed, verified (gullylabs / justpour / bluetokai; localhost rejected) |
 | 7 Playbook prompt, instructions, E2E in Claude, README, demo | **Next** (PLAN.md Prompt 7 + backlog below) |
 

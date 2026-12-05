@@ -44,6 +44,11 @@
 		}
 	],
 	// Workers AI (FLUX.2 image generation).
+	// Images binding: shrinks reference images to <=512px before they go to FLUX.2.
+	"images": {
+		"binding": "IMAGE_TRANSFORMS",
+		"remote": true
+	},
 	// Always remote, even in `wrangler dev` (needs `wrangler login`).
 	"ai": {
 		"binding": "AI",

@@ -21,8 +21,6 @@ button,input{font:inherit;color:inherit}
 .container{width:min(100% - 2.5rem,1200px);margin-inline:auto}
 .display{font-family:var(--font-display);font-weight:var(--display-weight);text-transform:var(--display-case);letter-spacing:var(--display-tracking);line-height:var(--display-leading)}
 .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.emoji{font-size:1.15em;line-height:1}
-
 .announcement{background:var(--text);color:var(--bg);text-align:center;font-size:.8125rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:.6rem 1rem}
 .site-header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:var(--border-w) solid var(--border)}
 .header-inner{display:flex;align-items:center;gap:1.5rem;height:64px}

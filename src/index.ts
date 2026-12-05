@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { createMcpHandler } from "agents/mcp/server";
 import { getBrand, getPdp } from "./brand/store";
 import type { Env } from "./env";
+import { serveImage } from "./images/store";
 import { createMcpServer } from "./mcp/server";
 import { cartJsResponse } from "./render/assets";
 import { renderFavicon } from "./render/favicon";
@@ -39,6 +40,8 @@ app.get("/", (c) => {
 });
 
 app.get("/assets/cart.js", (c) => cartJsResponse(c.req.query("v")));
+
+app.get("/img/*", (c) => serveImage(c.env, decodeURIComponent(c.req.path.slice("/img/".length))));
 
 app.get("/b/:brand/favicon.svg", async (c) => {
   const brand = await getBrand(c.env, c.req.param("brand"));

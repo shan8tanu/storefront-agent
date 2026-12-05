@@ -1,4 +1,4 @@
-import { esc } from "./html";
+import type { IconName } from "../brand/schema";
 
 const svg = (body: string, size = 20, strokeWidth = 2) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -12,7 +12,12 @@ export const icons = {
   cross: svg(`<path d="M6 6l12 12M18 6 6 18"/>`, 16, 3),
 };
 
-const NAMED: Record<string, string> = {
+const NAMED: Record<IconName, string> = {
+  bag: `<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>`,
+  bolt: `<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>`,
+  cup: `<path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9Z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>`,
+  moon: `<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>`,
+  shirt: `<path d="M8 3 3 6l2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0Z"/>`,
   leaf: `<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19 13 11"/>`,
   truck: `<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>`,
   shield: `<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>`,
@@ -35,11 +40,8 @@ const NAMED: Record<string, string> = {
   layers: `<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>`,
 };
 
-export const NAMED_ICONS = Object.keys(NAMED);
-
-/** Named icon as SVG, otherwise the string itself (an emoji) as text. */
+/** Named icon as SVG; unknown names (e.g. older stored data) fall back to a check mark. */
 export function brandIcon(name: string | undefined, size = 22): string {
-  if (!name) return svg(NAMED.check, size);
-  const named = NAMED[name.trim().toLowerCase()];
-  return named ? svg(named, size) : `<span class="emoji" aria-hidden="true">${esc(name)}</span>`;
+  const body = name && name in NAMED ? NAMED[name as IconName] : NAMED.check;
+  return svg(body, size);
 }

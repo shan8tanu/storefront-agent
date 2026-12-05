@@ -2,6 +2,7 @@ export interface Env {
   BRANDS: KVNamespace;
   IMAGES: R2Bucket;
   AI: Ai;
+  IMAGE_TRANSFORMS: ImagesBinding;
 
   SHOPIFY_STORE_DOMAIN: string;
   SHOPIFY_CLIENT_ID: string;

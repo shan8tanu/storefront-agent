@@ -1,71 +1,139 @@
 {
   "brand_id": "oonu",
   "product_handle": "dhauladhar-crewneck",
-  "subtitle": "Kullu wool + merino · Relaxed fit",
+  "subtitle": "Kullu wool + merino Â· Relaxed fit",
   "sections": [
     {
       "type": "story",
       "heading": "Knitted in the Kullu valley",
       "body": "Our wool comes from flocks that graze the high meadows above Kullu every summer. It's washed, blended with merino for softness and knitted by hand in homes across the valley.\n\nEach Dhauladhar Crewneck takes around thirty hours to knit. When it's done, the knitter signs the label inside.",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Sheep_herding_in_the_Himalayan_high_grasslands.jpg/1280px-Sheep_herding_in_the_Himalayan_high_grasslands.jpg",
-      "imageAlt": "A flock of sheep grazing on a high Himalayan meadow"
+      "image": "https://brandforge.msc-test.workers.dev/img/oonu/2e9c72d5-2f18-480a-a2d1-33844e104c73.jpg",
+      "imageAlt": "Sheep grazing on a high Himalayan meadow above the Kullu valley at golden hour"
     },
     {
       "type": "notes",
       "heading": "Fabric and fit",
       "items": [
-        { "label": "Yarn", "value": "70% Himachali wool, 30% merino" },
-        { "label": "Knit", "value": "Hand-knitted, 5-ply" },
-        { "label": "Weight", "value": "About 650 g in size M" },
-        { "label": "Fit", "value": "Relaxed with dropped shoulders. Size up for an oversized look" },
-        { "label": "Length", "value": "68 cm in size M" }
+        {
+          "label": "Yarn",
+          "value": "70% Himachali wool, 30% merino"
+        },
+        {
+          "label": "Knit",
+          "value": "Hand-knitted, 5-ply"
+        },
+        {
+          "label": "Weight",
+          "value": "About 650 g in size M"
+        },
+        {
+          "label": "Fit",
+          "value": "Relaxed with dropped shoulders. Size up for an oversized look"
+        },
+        {
+          "label": "Length",
+          "value": "68 cm in size M"
+        }
       ],
       "scale": [
-        { "label": "Warmth", "value": 5 },
-        { "label": "Softness", "value": 4 },
-        { "label": "Weight", "value": 4 },
-        { "label": "Stretch", "value": 2 }
+        {
+          "label": "Warmth",
+          "value": 5
+        },
+        {
+          "label": "Softness",
+          "value": 4
+        },
+        {
+          "label": "Weight",
+          "value": 4
+        },
+        {
+          "label": "Stretch",
+          "value": 2
+        }
       ]
     },
     {
       "type": "benefits",
       "items": [
-        { "icon": "mountain", "label": "Made for cold hill evenings" },
-        { "icon": "feather", "label": "Breathable natural fibre" },
-        { "icon": "needle", "label": "About 30 hours of knitting" },
-        { "icon": "recycle", "label": "Mendable, not disposable" }
+        {
+          "icon": "mountain",
+          "label": "Made for cold hill evenings"
+        },
+        {
+          "icon": "feather",
+          "label": "Breathable natural fibre"
+        },
+        {
+          "icon": "needle",
+          "label": "About 30 hours of knitting"
+        },
+        {
+          "icon": "recycle",
+          "label": "Mendable, not disposable"
+        }
       ]
     },
     {
       "type": "how_to",
       "heading": "Care that keeps it going",
       "steps": [
-        { "title": "Air it out", "body": "Wool rarely needs washing. Hang it outside for an hour between wears." },
-        { "title": "Hand wash cold", "body": "When it does need a wash, use cold water and a gentle wool wash. Don't wring." },
-        { "title": "Dry flat", "body": "Roll it in a towel to press out water, then dry flat in the shade." },
-        { "title": "Fold, don't hang", "body": "Store folded with a few cedar blocks. Hangers stretch the shoulders." }
+        {
+          "title": "Air it out",
+          "body": "Wool rarely needs washing. Hang it outside for an hour between wears."
+        },
+        {
+          "title": "Hand wash cold",
+          "body": "When it does need a wash, use cold water and a gentle wool wash. Don't wring."
+        },
+        {
+          "title": "Dry flat",
+          "body": "Roll it in a towel to press out water, then dry flat in the shade."
+        },
+        {
+          "title": "Fold, don't hang",
+          "body": "Store folded with a few cedar blocks. Hangers stretch the shoulders."
+        }
       ]
     },
     {
       "type": "gallery_strip",
       "heading": "Up close",
       "images": [
-        "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Red_wool_texture-2.jpg/1280px-Red_wool_texture-2.jpg",
-        "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Green_wool_texture.jpg/1280px-Green_wool_texture.jpg",
-        "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Blue_wool_texture.jpg/1280px-Blue_wool_texture.jpg",
-        "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Worsted_rug_yarn_on_cones.jpg/1280px-Worsted_rug_yarn_on_cones.jpg"
+        "https://brandforge.msc-test.workers.dev/img/oonu/5945b8c3-cdef-4436-a7ed-5ff7ebdc75d9.jpg",
+        "https://brandforge.msc-test.workers.dev/img/oonu/426876c1-2c02-4460-b9d9-823af53ed534.jpg",
+        "https://brandforge.msc-test.workers.dev/img/oonu/72ac48f2-686e-4e1e-851f-5947bdee37b5.jpg",
+        "https://brandforge.msc-test.workers.dev/img/oonu/673b1a9f-280e-4633-b557-d963e274d80f.jpg"
       ]
     },
     {
       "type": "faq",
       "items": [
-        { "q": "Will it itch?", "a": "The merino blend takes the edge off, but it's real wool. If you're sensitive, wear a cotton tee underneath for the first few days." },
-        { "q": "How do I pick a size?", "a": "Take your usual size for a relaxed fit. Size up if you want it oversized, or down for a closer fit." },
-        { "q": "Can I machine wash it?", "a": "Please don't. Hand wash in cold water, or use a dry cleaner who handles hand-knits." },
-        { "q": "Why does it cost more than a mall sweater?", "a": "About thirty hours of skilled hand-knitting and real wool. It's priced to pay the knitter fairly and built to last many winters." }
+        {
+          "q": "Will it itch?",
+          "a": "The merino blend takes the edge off, but it's real wool. If you're sensitive, wear a cotton tee underneath for the first few days."
+        },
+        {
+          "q": "How do I pick a size?",
+          "a": "Take your usual size for a relaxed fit. Size up if you want it oversized, or down for a closer fit."
+        },
+        {
+          "q": "Can I machine wash it?",
+          "a": "Please don't. Hand wash in cold water, or use a dry cleaner who handles hand-knits."
+        },
+        {
+          "q": "Why does it cost more than a mall sweater?",
+          "a": "About thirty hours of skilled hand-knitting and real wool. It's priced to pay the knitter fairly and built to last many winters."
+        }
       ]
     },
-    { "type": "reviews", "heading": "From people who wear it" },
-    { "type": "related" }
+    {
+      "type": "reviews",
+      "heading": "From people who wear it"
+    },
+    {
+      "type": "related"
+    }
   ]
 }

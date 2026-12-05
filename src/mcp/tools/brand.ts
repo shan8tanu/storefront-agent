@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { Brand, BrandFields, BrandPatch, formatZodError, slug } from "../../brand/schema";
+import { Brand, BrandFields, BrandPatch, formatZodError, ICON_NAMES, slug } from "../../brand/schema";
 import { getBrand, listBrands, saveBrand, slugify, uniqueBrandId } from "../../brand/store";
 import { sanitizeSvg } from "../../brand/svg";
 import type { Env } from "../../env";
@@ -47,6 +47,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
         "Colours must be hex. Contrast is enforced: text on bg and onPrimary on primary must be at least 4.5:1, or the call fails and names the pair to fix.",
         "Fonts are Google Fonts family names (e.g. Anton, Fraunces, Bowlby One, Young Serif for display; Inter, DM Sans, Nunito Sans for body). The body font must ship weights 400, 500 and 700.",
         "trustPoints and announcement must be true statements; don't promise shipping, returns or ratings you can't back up.",
+        `trustPoints icons must be one of: ${ICON_NAMES.join(", ")}.`,
         "Returns brand_id (a slug), style_guide_url and shop_url, plus warnings (e.g. a Google Font that failed to load). Share the style guide link with the user.",
       ].join(" "),
       inputSchema: BrandFields.extend({

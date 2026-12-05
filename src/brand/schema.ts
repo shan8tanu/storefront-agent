@@ -21,14 +21,14 @@ const line = (max: number) => z.string().trim().min(1).max(max);
 /** Plain text; blank lines separate paragraphs. No HTML. */
 const prose = (max: number) => z.string().trim().min(1).max(max);
 
-export const iconName = z
-  .string()
-  .trim()
-  .min(1)
-  .max(16)
-  .describe(
-    "A named icon (leaf, truck, shield, heart, star, sparkle, drop, sun, recycle, hand, box, clock, check, flame, bean, ruler, feather, mountain, needle, layers) or a single emoji.",
-  );
+export const ICON_NAMES = [
+  "bag", "bean", "bolt", "box", "check", "clock", "cup", "drop", "feather", "flame", "hand", "heart", "layers",
+  "leaf", "moon", "mountain", "needle", "recycle", "ruler", "shield", "shirt", "sparkle", "star", "sun", "truck",
+] as const;
+
+export type IconName = (typeof ICON_NAMES)[number];
+
+export const iconName = z.enum(ICON_NAMES).describe(`Named icon, one of: ${ICON_NAMES.join(", ")}`);
 
 export const slug = z
   .string()

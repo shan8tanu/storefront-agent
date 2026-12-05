@@ -1,17 +1,17 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { formatZodError, PdpConfig, PdpOp, Sections, slug, type Section } from "../../brand/schema";
+import { formatZodError, ICON_NAMES, PdpConfig, PdpOp, Sections, slug, type Section } from "../../brand/schema";
 import { getBrand, getPdp, savePdp } from "../../brand/store";
 import type { Env } from "../../env";
 import { getProductByHandle } from "../../shopify/storefront";
 import { json, type Urls } from "../urls";
 
 const SECTION_GUIDE = [
-  "Section types (any category): benefits (icon + label tiles), feature_split (image + copy side by side),",
+  `Section types (any category): benefits (icon + label tiles; icon must be one of: ${ICON_NAMES.join(", ")}), feature_split (image + copy side by side),`,
   "notes (label/value specs plus optional 1-5 meters: tasting notes for coffee, fabric and fit for knitwear, materials and dimensions for bags),",
   "how_to (numbered steps: brew guide, care instructions, styling tips), comparison (this brand vs alternatives; first column is the brand; true/false render as check/cross),",
   "story (origin or maker story, optional image), gallery_strip (3-8 images), faq, reviews (honest empty state, no stars or invented reviews), related (other products from the same brand; hidden if none).",
-  "Text is plain; blank lines separate paragraphs. Images are any https URL.",
+  "Text is plain; blank lines separate paragraphs. Images are any https URL; prefer image_url values from generate_image (portrait for feature_split and gallery_strip, landscape for story).",
 ].join(" ");
 
 async function assertBrandProduct(env: Env, brandId: string, handle: string) {
