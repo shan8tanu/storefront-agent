@@ -2,7 +2,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import oonu from "../samples/brand.oonu.json";
+import oonu from "./fixtures/brand.oonu.json";
 import { Brand } from "../src/brand/schema";
 import type { Env } from "../src/env";
 import { claudeAppDomain, PRODUCT_CARD_URI, productCardData, productCardHtml } from "../src/mcp/app";

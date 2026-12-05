@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import oonu from "../samples/brand.oonu.json";
+import oonu from "./fixtures/brand.oonu.json";
 import { BrandFields, BrandPatch } from "../src/brand/schema";
 import type { Env } from "../src/env";
 import { launchMessage, playbookFor, SERVER_INSTRUCTIONS } from "../src/mcp/playbook";

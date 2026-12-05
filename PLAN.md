@@ -104,48 +104,72 @@ FAL_KEY=...                       # optional, only if using fal.ai
 
 ```
 storefront-agent/
-  PLAN.md
-  README.md
-  wrangler.jsonc
-  package.json
-  tsconfig.json
-  .dev.vars              (gitignored)
+  README.md  PLAN.md  CLAUDE.md  AGENTS.md  NEXT_PROMPTS.md
+  wrangler.jsonc  package.json  tsconfig.json  vitest.config.ts
+  worker-configuration.d.ts   generated Worker types (npm run cf-typegen)
+  .dev.vars                   gitignored; .dev.vars.example lists the names
   src/
-    index.ts             Hono app: routes /mcp, /b/*, /img/*
-    env.ts               typed Env interface shared by all modules
+    index.ts             Hono app: /, /mcp, /b/*, /img/*, /assets/*
+    env.ts               typed Env (KV, R2, AI, Images, Browser Run bindings + vars)
     mcp/
-      server.ts          builds McpServer, registers tools + prompt + instructions
+      server.ts          builds McpServer per request: tools, playbook, product card resource
+      playbook.ts        server instructions, brand_playbook tool, launch_brand prompt (both modes)
+      app.ts             MCP Apps product card (ui:// resource + card data)
+      urls.ts            public URL helpers
       tools/
-        research.ts
+        research.ts      research_brands
         brand.ts         create_brand, update_brand, get_brand, list_brands
-        images.ts        generate_image
-        products.ts      create_product
-        pages.ts         build_pdp, update_pdp
-      playbook.ts        the launch_brand prompt + server instructions text
-    shopify/
-      admin.ts           token (client credentials, cached), graphql(), productSet, publish
-      storefront.ts      server-side product fetch for rendering
+        products.ts      create_product, get_product, update_product
+        pages.ts         build_pdp, get_pdp, update_pdp
+        images.ts        generate_image, list_images, set_product_images, set_variant_images
+        review.ts        review_page
     brand/
-      schema.ts          zod schemas: Brand, PdpConfig, Section
-      store.ts           KV get/put helpers
+      schema.ts          zod schemas: Brand, PdpConfig, sections, https URLs, contrast rule
+      store.ts           KV helpers, locked-brand guard
+      lint.ts            copy lint (copy_warnings)
+      svg.ts             SVG logo sanitiser
     images/
-      provider.ts        interface + WorkersAiProvider + FalProvider
+      provider.ts        Workers AI (FLUX.2 [klein] 9B) and fal.ai providers
+      prompts.ts         prompt builder per image kind
+      store.ts           R2 storage, daily quota, reference loading, preview JPEG
+      logo.ts            logo PNG render for reference images (Browser Run)
+    review/
+      checks.ts          slice planning, palette contrast, summary (pure)
+      review.ts          Browser Run session for review_page
     research/
-      analyze.ts         fetch + extract design signals from a URL
+      analyze.ts         fetch + extract design signals from homepages (SSRF-guarded)
+    shopify/
+      admin.ts           client-credentials token (cached), Admin GraphQL
+      storefront.ts      Storefront GraphQL for rendering
+      media.ts           product and variant images
     render/
-      theme.ts           Brand → CSS variables + Google Fonts link
-      layout.ts          <html> shell, header, footer, announcement bar
-      pdp.ts             PDP page: buy box + sections
+      home.ts            landing page
+      layout.ts          page shell, header, footer, cart drawer
+      pdp.ts             product page: gallery, buy box, sections
       sections/*.ts      one file per section type
-      styleguide.ts      /b/:brand/style page
-      cart.js            client cart module (served inline or at /assets/cart.js)
+      styleguide.ts      /b/:brand/style
+      shop.ts            /b/:brand
+      theme.ts           Brand to CSS variables + Google Fonts
+      sanitize-html.ts   description HTML allowlist
+      cart.js            browser cart + product UI (served at /assets/cart.js)
+      assets.ts          versioned static assets (cart.js, MCP Apps client)
+  test/                  vitest; fixtures/ holds a sample brand
+  scripts/
+    audit.ts             npm run audit
+    eval-agent.ts        npm run eval:agent (optional)
+    lock-brands.mjs      lock or unlock showcase brands in KV
+    mcp-from-json.mjs    call one tool with arguments from a JSON file
+    migrate-base-url.mjs one-off: rewrote stored URLs for the rename
+    lib/mcp.ts           tiny MCP client for scripts
+  evals/                 audit.md, runs/<date>.md
+  legacy-redirect/       redirect worker for the old address (delete after submission)
 ```
 
 ---
 
 ## 5. Data model (`src/brand/schema.ts`)
 
-The engine is category-agnostic: nothing in the schema, renderer or tools assumes coffee. The samples cover coffee (Kaapi Club), bags (Thaila) and knitwear (Oonu); see `samples/`.
+The engine is category-agnostic: nothing in the schema, renderer or tools assumes coffee. The showcase brands cover coffee (Kaapi Club), bags (Thaila), knitwear (Oonu) and hot sauce (Aanch).
 
 ```ts
 Brand {
@@ -321,7 +345,7 @@ Phase 3 carries the most risk, so it comes before the brand system.
 
 ---
 
-## 11. Cursor prompts
+## 11. Cursor prompts (historical: phases 1 to 7; later work is in NEXT_PROMPTS.md)
 
 Use Agent mode. Paste one phase at a time; don't move on until the "done when" check passes. If Cursor drifts, say: "Re-read PLAN.md section X and fix to match."
 

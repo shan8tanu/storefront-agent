@@ -178,7 +178,7 @@ The audit also shows where to improve next: the section images (feature split, g
 
 - After a successful test order, Shopify's **Continue shopping** link goes to the password-protected Online Store. Dev stores cannot turn that password off. Checkout itself is reachable; the page after the order is not. Our product pages live on workers.dev and are unaffected.
 - **One store.** Every brand is a vendor on `msc-test-sj.myshopify.com`.
-- **The MCP endpoint is authless.** Anyone with the link can call the tools. That matches the brief and is acceptable only because the store is a dev store with a test gateway.
+- **The MCP endpoint is authless.** Anyone with the link can call the tools, and a brand anyone creates appears on the landing page (showcase brands are listed first and can't be edited). That matches the brief and is acceptable only because the store is a dev store with a test gateway.
 - **KV read-modify-write races.** `brands:index` and the image quota counters are read, changed and written back. Two `create_brand` calls at the same moment can drop one index entry (the brand itself is still saved and reachable), and the quota can overshoot by a call or two. Fine for a demo; a Durable Object per counter is the real fix.
 - **Images are AI-generated** with [FLUX.2 [klein] 9B](https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/) on Workers AI, a model from Black Forest Labs' [FLUX.2](https://bfl.ai/models/flux-2) family. They are illustrations of the product, not photographs of a real item. [FLUX.2 [pro]](https://fal.ai/models/fal-ai/flux-2-pro) on fal.ai is an optional upgrade behind `IMAGE_PROVIDER=fal`.
 
@@ -188,4 +188,5 @@ The audit also shows where to improve next: the section images (feature split, g
 - A real reviews app, once there are real orders to review.
 - Authentication on `/mcp` before this points at anything but a dev store.
 - More than one Shopify store, if brands should not share a catalogue.
-- A recorded Claude session that creates two brands in different categories from a cold prompt.
+- Resized section images: the feature split and gallery strip images come from `/img/` at full size (the audit's main weight finding).
+- A run of the agent eval (`npm run eval:agent`) with an API key, and a recorded Claude session that creates two brands in different categories from a cold prompt.

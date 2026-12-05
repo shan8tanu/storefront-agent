@@ -1,5 +1,7 @@
 # Next prompts (run in order, one Claude Code session or message each)
 
+> **Status (Dec 5): all six prompts are done, deployed and pushed.** Each prompt has a status line below with what was delivered and where it differs from the text. The prompt text is kept as written. Still open are the owner's manual steps at the end.
+
 Each prompt assumes you have read CLAUDE.md and PLAN.md. After every prompt: npm test, typecheck, deploy, verify on the live URL, update the CLAUDE.md status table, commit with the given message, and report what you verified. Writing rules for anything user-facing (pages, copy, README): no em dashes, plain specific sentences, no marketing tone.
 
 ---
@@ -15,6 +17,8 @@ Rename the project from "Brand Forge" / "brandforge" to "Storefront Agent" / "st
 5. Verify on the new URL: home, all 4 PDPs, style guides, images load, add to cart and checkout opens, /mcp ping and tools/list. Verify an old /b/... link and an old /img/... link redirect.
 6. CLAUDE.md: new URLs, the redirect worker (delete it after the assignment is submitted), and the manual step: re-add the connector in Claude as "Storefront Agent".
 Commit: "Rename to Storefront Agent".
+
+> **Status: done** (`3a5972c`). Verified on the new URL: home, 4 PDPs, style guides, all images, add to cart and checkout, /mcp ping and tools/list, and old /b/ and /img/ links redirecting. Differences: the redirect worker returns 308 (not 301) for non-GET requests, so POST /mcp keeps its body. The "Brand Forge" mentions inside this prompt's own text were left as written.
 
 ---
 
@@ -38,6 +42,8 @@ Commit: "Rename to Storefront Agent".
 6. Tests for brand_playbook per mode and the schema field. README: "Two modes" with an example prompt each.
 Commit: "Agent modes: autopilot and guided".
 
+> **Status: done** (`476128c`). Verified on live /mcp: brand_playbook with no mode, guided and autopilot; launch_brand mode; Brand.mode on create/update. Not yet tried in a real Claude chat (manual step 2 below).
+
 ---
 
 ## Prompt 3: Quality and presentation
@@ -46,7 +52,7 @@ Commit: "Agent modes: autopilot and guided".
    - Top: "Storefront Agent" as plain text, one factual sentence ("An MCP server that lets Claude design a brand and publish a Shopify product page you can buy from."), and the connector URL in a monospace box with a Copy button. No headline, tagline, hero image or call-to-action buttons.
    - Brands: a simple grid, one card per brand in brands:index: first product image, name, category, and three text links (Product page, Style guide, Shop). Brand colours appear only in the brand's own image, not in the card chrome.
    - Example prompts: 4 (2 autopilot, 2 guided) as plain text, each with a small Copy button.
-   - Built with: a short plain list (MCP server on Cloudflare Workers; Shopify Admin API to create products and Storefront API for the cart; Shopify-hosted checkout; FLUX.2 image generation; safety: sanitised HTML, https-only URLs, locked showcase brands, daily image limits) and a link to the GitHub repo.
+   - Built with: a short plain list (MCP server on Cloudflare Workers; Shopify Admin API to create products and Storefront API for the cart; Shopify-hosted checkout; FLUX.2 image generation ([FLUX.2 [klein] 9B](https://developers.cloudflare.com/workers-ai/models/flux-2-klein-9b/) on Workers AI); safety: sanitised HTML, https-only URLs, locked showcase brands, daily image limits) and a link to the GitHub repo.
    - Style: system font stack, black on white, at most one accent colour, left-aligned, simple 1px borders, generous whitespace. No emoji, icon circles, gradients, shadows, animations or "AI-powered" wording. Mobile-first, no external JS.
 2. Decision trail: optional Brand.rationale { landscape: string[] (max 5), gap: string, nameOptions: { name, why }[] (max 3), chosen: string, why: string }. create_brand and update_brand accept it; the playbook tells Claude to fill it from research and positioning. The style guide gets a "Why this brand" section near the top (landscape, the gap, name options with the chosen one marked) plus the existing references.
 3. Visual self-check: generate_image also returns the image as an MCP image content block (downscaled JPEG about 512px wide, under about 150 KB, using a Workers-compatible method such as the Cloudflare Images binding) next to the JSON. Playbook: after each packshot, look at it; if the label text is wrong or misspelled, or doesn't match the brand's wordmark style, regenerate once with a more specific subject (describe the wordmark: font style, case, colour, logo mark).
@@ -63,6 +69,8 @@ Commit: "Agent modes: autopilot and guided".
 8. README: landing page link, decision trail, self-check and copy lint in the features list.
 Commit: "Landing page, decision trail, self-check, copy quality".
 
+> **Status: done** (`9455841`). Additions beyond the text: an `update_product` tool (without it, copy warnings from create_product could not be fixed), and a fix to `set_product_images`, which used to drop images re-passed in replace mode. Aanch: lifestyle and flatlay were also regenerated, because they carried the old label. The showcase brands were made before `rationale` existed, so their style guides show the references but no decision trail.
+
 ---
 
 ## Prompt 4: Agent reviews its own page (tier 2)
@@ -73,6 +81,8 @@ First check the current Cloudflare Browser Rendering docs (Workers binding, @clo
 3. Logo-consistent packaging: helper that renders the brand's logo SVG to PNG (Browser Rendering screenshot of the SVG on a transparent page) and stores it in R2; generate_image gains `use_logo_reference: boolean` that adds it to the reference images for packshots.
 4. Rate-limit review_page (e.g. 60 per day) with the existing KV counter pattern.
 Commit: "review_page and logo-referenced packaging".
+
+> **Status: done** (`1a76a8e`). Cloudflare renamed Browser Rendering to Browser Run. Verified review_page on all 4 PDPs at both viewports, and two Aanch packshots with the logo reference. Differences: contrast warnings come from the brand palette (the colour pairs the templates use), not from measuring each element; the logo is rendered on white, not transparent, because reference images are converted to JPEG, which has no alpha.
 
 ---
 
@@ -86,6 +96,8 @@ Then, if supported:
 4. README: a screenshot or short description, and a note on fallback behaviour.
 Commit: "MCP Apps product card".
 
+> **Status: done** (`b1ee80a`). Supported: MCP Apps is a stable extension; `@modelcontextprotocol/ext-apps` 2.x matches the server SDK and works stateless. Verified with a minimal MCP Apps host in the browser, using the real resource, the real tool result and the official App client. Not seen inside Claude: Claude's docs say UI in custom connectors is not enabled in every organization.
+
 ---
 
 ## Prompt 6: Evals
@@ -95,6 +107,8 @@ Commit: "MCP Apps product card".
 3. README: "Quality checks" section with the latest audit table.
 Commit: "Audit and eval scripts".
 
+> **Status: done** (`5acd123`). The scripts are TypeScript (`scripts/audit.ts`, `scripts/eval-agent.ts`, run with tsx), not .mjs, so they can reuse the server's lint and contrast code. The audit passes 4 of 4. The agent eval is built and its `--dry-run` passes, but it has not been run (no ANTHROPIC_API_KEY here). A read-only `get_pdp` tool was added for the audit. Audit finding left open: section images from /img/ are full size (about 1 MB each).
+
 ---
 
 ## After the prompts (manual, by the owner)
@@ -103,5 +117,5 @@ Commit: "Audit and eval scripts".
 2. Test both modes in new chats: "Help me create a skincare brand for men in their 20s" (should start guided) and "Just build me a premium tea brand, surprise me" (should run through).
 3. Second-account test: add the connector from a different Claude account and run one brief.
 4. Record the demo (3 to 5 minutes): brief, live run, checkout and order in Shopify admin, quick tour of the showcase brands.
-5. Push to GitHub, make the repo visible to the reviewer, and send: landing page link, connector URL, repo, demo video, test card "1", and the note about "Continue shopping" landing on the dev store password page.
+5. ~~Push to GitHub, make the repo visible to the reviewer~~ (done: https://github.com/shan8tanu/storefront-agent, public, linked from the landing page), and send: landing page link, connector URL, repo, demo video, test card "1", and the note about "Continue shopping" landing on the dev store password page.
 6. After submission: delete the legacy redirect worker; rotate the Shopify client secret.

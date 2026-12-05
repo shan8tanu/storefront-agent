@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import oonu from "../samples/brand.oonu.json";
+import oonu from "./fixtures/brand.oonu.json";
 import { BANNED_PHRASES, copyWarningsResult, htmlToText, lintCopy, lintText } from "../src/brand/lint";
 
 const issues = (text: string) => lintText(text, "x").map((w) => `${w.issue}:${w.found}`);

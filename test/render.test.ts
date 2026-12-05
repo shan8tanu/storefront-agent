@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import oonu from "../samples/brand.oonu.json";
+import oonu from "./fixtures/brand.oonu.json";
 import { Brand, BrandFields, BrandPatch } from "../src/brand/schema";
 import type { Env } from "../src/env";
 import { buildPrompt, IMAGE_KINDS } from "../src/images/prompts";

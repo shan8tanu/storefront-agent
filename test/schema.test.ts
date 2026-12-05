@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import oonu from "../samples/brand.oonu.json";
+import oonu from "./fixtures/brand.oonu.json";
 import { Brand, BrandFields, BrandPatch, contrastRatio, httpsUrl, Reference, TrustPoint } from "../src/brand/schema";
 import { themeCssVars } from "../src/render/theme";
 

@@ -40,13 +40,14 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | Trim showcase pages | Kaapi Club 8 to 7 sections (gallery strip removed), Aanch 9 to 7 (gallery strip and comparison removed); both re-locked |
 | Next 5: MCP Apps product card | Done, deployed, verified with a minimal MCP Apps host in the browser (real resource + real get_product result, official App client): renders with brand colours and font, chips swap price and image, both buttons send ui/open-link (product page with ?variant=). Not seen inside Claude itself (custom-connector UI depends on the org); text fallback unchanged. 93 tests |
 | Next 6: Audit and eval scripts | Done. `npm run audit`: 4 of 4 pages pass (sections counted as rendered); finding: /img/ section images are full size (~1 MB each). `npm run eval:agent` built and checked (`--dry-run` reaches /mcp and finds the archive credentials) but NOT run: no ANTHROPIC_API_KEY here, and the archive path is untested. New read-only `get_pdp` tool. 97 tests |
+| Repo cleanup (Dec 5) | NEXT_PROMPTS.md has a status line per prompt; stale samples/ removed (test fixture now test/fixtures/brand.oonu.json); .cursor/ untracked; dead PLAYBOOK constant removed; PLAN.md layout, AGENTS.md, README Next refreshed; finished backlog and review sections condensed into "Open" and "Security review" |
 
 ## Commands (Windows, PowerShell; repo at C:\Users\shant\Downloads\brandforge)
 - `npm run dev` (wrangler dev; KV, R2 and AI bindings are `remote: true` → local runs read/write PRODUCTION storage)
 - `npm test` (vitest) · `npm run typecheck` · `npm run deploy` (runs tests first)
-- Showcase brands are locked: `node scripts/lock-brands.mjs [--unlock] kaapi-club thaila oonu` before editing them over MCP.
+- Showcase brands are locked: `node scripts/lock-brands.mjs [--unlock] kaapi-club thaila oonu aanch` before editing them over MCP. `npm run audit` checks every brand (writes evals/audit.md).
 - Secrets: `"value" | npx wrangler secret put NAME` (piping avoids PowerShell prompt issues). Set on `storefront-agent`: SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET, SHOPIFY_STOREFRONT_TOKEN. Secrets don't carry over when a worker is renamed. Non-secrets are `vars` in wrangler.jsonc.
-- Test tools: `npx @modelcontextprotocol/inspector` (web UI) or CLI mode. PowerShell 5.1 mangles quoted JSON args: put inputs in samples/*.json files.
+- Test tools: `npx @modelcontextprotocol/inspector` (web UI) or CLI mode. PowerShell 5.1 mangles quoted JSON args: put the arguments in a JSON file and run `node scripts/mcp-from-json.mjs <tool> <file.json>`.
 - Never print or commit `.dev.vars`.
 
 ## Verified facts and gotchas (don't re-derive)
@@ -63,7 +64,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 - **Playbook modes**: steps live once in `STEPS` (src/mcp/playbook.ts), each with optional `guided` (G1–G6) and `autopilot` lines; `playbookFor(mode?)` renders all three doors. Edit the steps there, never a copy. `Brand.mode` is optional and settable via create_brand/update_brand (unlike `locked`).
 - **Copy lint** (`src/brand/lint.ts`): tools return `copy_warnings` (never block). It skips design tokens, imagery, voice do/don't, references and rationale. `update_product` exists so product copy can be fixed.
 - **set_product_images**: images already on the product are matched by file name (`/img/<uuid>.jpg` and its CDN copy share it) and kept; the gallery is then reordered with `productReorderMedia` (async job, takes a few seconds). Media still processing have no URL yet, so passing them right after upload re-uploads them (harmless, same image).
-- **Landing page repo link**: set `REPO_URL` in wrangler.jsonc `vars` once the GitHub repo is public; the link is hidden until then.
+- **Landing page repo link** comes from `REPO_URL` in wrangler.jsonc `vars` (hidden when empty).
 - vitest loads `src/render/cart.js` as text through `vitest.config.ts` (same as wrangler's Text rule), so render tests can import layout.
 - Browser pane: when it's hidden or the app window isn't in view, the page renders no frames, so IntersectionObserver and scroll events don't fire from scripted scrollTo. Use real wheel scrolls with screenshots to test scroll behaviour.
 - **Browser Run** (Cloudflare renamed Browser Rendering; docs under /browser-run/). Binding `"browser": { "binding": "BROWSER", "remote": true }`, type `BrowserRun`. Workers Paid: 200 concurrent browsers, 3 new per second, 60 s idle timeout; 10 browser hours/month included, then $0.09/h. `page.evaluate` only returns primitives, and the tsconfig has no DOM lib, so in-page code is JS strings returning JSON (src/review/review.ts). Guardrails `allowedDomains` limit what the browser loads. A Worker screenshotting its own workers.dev URL works.
@@ -82,25 +83,18 @@ The owner wants to understand everything built (they'll explain it in an intervi
 - Tool descriptions are the agent's instructions: when to use, inputs, outputs, limits.
 - Mobile-first, accessible, checked at 375px and 1280px.
 
-## Backlog (from reviews; do alongside Phase 6/7)
-1. ~~**@inContext(country: IN, language: EN)**~~ Done (commit `Checkout locale: inContext IN/EN`).
-2. ~~**Variant ↔ image mismatch**~~ Done. `set_variant_images` attaches one packshot per colour. Oonu (Oatmeal / Rust / Pine) and Thaila (Tan / Espresso / Olive) swap the gallery on the live PDPs, including first paint and 375px. The playbook tells Claude to do this for a Colour option.
-3. ~~**label_text printed twice**~~ Done in the prompt builder: the brand name appears exactly once, small, on the main label only. New Thaila Espresso and Olive packshots follow that. The original Tan packshot was not regenerated.
-4. ~~**Benefits must not repeat trust points**~~ Playbook step 8 says so. Kaapi Club's existing page still repeats two until an `update_pdp`.
-5. ~~**Test brand**~~ Deleted from KV (brand, PDP config, `brands:index`). Both Shopify products archived.
-6. ~~**README**~~ Done (`README.md`).
-7. Demo: record a run in Claude creating 2 brands in different categories end to end (research → brand → images → products → PDP → checkout).
+## Open
+- Demo: record a run in Claude creating 2 brands in different categories end to end (research, brand, images, products, PDP, checkout). The owner's other manual steps are at the end of NEXT_PROMPTS.md.
+- Not yet run: `npm run eval:agent` (needs ANTHROPIC_API_KEY); its archive step is untested.
+- Audit finding left open on purpose: PDP section images are served from /img/ at full size (about 1 MB each). Fix: resized variants via the IMAGE_TRANSFORMS binding plus a srcset in the section templates.
+- The showcase brands predate `Brand.rationale`, so their style guides show references but no decision trail.
 
 ## Working style with the owner
 - Plan briefly, then do; commit after each working step with a clear message.
 - After each phase: typecheck, deploy, test on the live URL, report what was verified and anything that differs from PLAN.md, and update PLAN.md if the design changed.
 
-## Code review findings (Dec 5, after Phase 7) — all 8 fixed, deployed
-1. ~~Stored XSS via product description~~ `src/render/sanitize-html.ts` allowlist sanitiser, applied in create_product and at PDP render (also feeds the meta description).
-2. ~~Stored XSS via references[].url~~ Shared `httpsUrl` (parsed protocol must be https:) for references, research_brands, create_product and image tool URLs; style guide links only https. generate_image `reference_image_urls` keep their own host allowlist (must work on http://localhost in dev).
-3. ~~Anyone can edit any brand~~ `Brand.locked` (not in BrandFields/BrandPatch). `getEditableBrand` guards update_brand, build_pdp, update_pdp, create_product, generate_image, set_product_images, set_variant_images. kaapi-club, thaila, oonu locked via `node scripts/lock-brands.mjs <ids>` (`--unlock` to edit them). Verified live: all three refuse. KV reads can lag ~60s after a lock change.
-4. ~~Playbook assumes web search~~ Step 2 fallback added (known homepages, bare domains, say research was limited).
-5. ~~No tests~~ vitest, `test/`, 35 tests; `npm test`; `npm run deploy` runs tests first. Tests are in the typecheck too.
-6. ~~KV races~~ Documented in README Known limitations.
-7. ~~PDP route raw brand param~~ All `/b/:brand` routes 404 early unless the param matches the slug pattern.
-8. ~~samples/*.test.json~~ Removed.
+## Security review (Dec 5, all fixed)
+- Product descriptions go through an allowlist HTML sanitiser (`src/render/sanitize-html.ts`) in create_product, update_product and at render.
+- Every stored or fetched URL input is https-only (`httpsUrl` in schema.ts); generate_image references keep their own host allowlist.
+- `Brand.locked` (not settable over MCP) makes showcase brands read-only; `getEditableBrand` guards every mutating tool.
+- `/b/:brand` routes 404 early unless the param is a valid slug. KV read-modify-write races are documented in the README.

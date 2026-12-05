@@ -129,9 +129,6 @@ export function playbookFor(mode?: AgentMode): string {
   return [...head, ...STEPS.map((s) => renderStep(s, mode)), OUTRO].join("\n\n");
 }
 
-/** Full playbook, kept as a constant for callers that don't care about mode. */
-export const PLAYBOOK = playbookFor();
-
 export const LAUNCH_MODES = [...AGENT_MODES, "ask"] as const;
 export type LaunchMode = (typeof LAUNCH_MODES)[number];
 
