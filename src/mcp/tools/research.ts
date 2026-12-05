@@ -22,7 +22,9 @@ export function registerResearchTools(server: McpServer, env: Env, origin: strin
     {
       title: "Research brand reference sites",
       description: [
-        "Fetches 2–8 brand homepage URLs and returns structured design signals (colours, fonts, nav, headings, CTAs, announcement, Shopify product price band when detectable) plus a cross-site summary.",
+        "Fetches 2–8 brand homepage URLs and returns structured design signals (colours, fonts with serif/sans/display/mono, nav, headings, CTAs, announcement) plus a cross-site summary.",
+        "Shopify stores include a price band: median and p25–p75 of variant prices from /products.json. The summary lists each site's band on its own, then an overall p25–p75 of those medians (not a catalogue min/max).",
+        "summary.tone_hints (max 10) are voice samples from the meta description, h1–h2, announcement and hero/section copy. Cart, search, menu and price chrome is left out.",
         "Use this AFTER your own web search: find 4–8 relevant brands (new-age D2C in the target market + 1–2 category leaders), then pass their homepage URLs here.",
         "Use the findings to inform an ORIGINAL brand — never copy names, logos, taglines or marketing copy from the references.",
         "Optional `focus` steers what to emphasise in the summary (e.g. \"packaging and colour\", \"typography\", \"price positioning\").",

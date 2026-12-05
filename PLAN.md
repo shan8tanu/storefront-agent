@@ -225,7 +225,7 @@ Write tool descriptions carefully. They are the agent's instructions, and Claude
 
 | Tool | Input | Does | Returns |
 |---|---|---|---|
-| `research_brands` | `urls: string[]` (2–8), `focus?` | For each URL, fetches the homepage and, if it's a Shopify store, `/products.json?limit=10`. Extracts the theme-color meta, the most frequent hex/rgb colours in inline and linked CSS (cap the CSS fetched), font families and Google Fonts links, nav labels, h1–h3 text, CTA button texts, price range and currency, announcement bar text, and section headings. | Structured JSON per site + a cross-site summary (common colours, font styles, recurring sections, price band) |
+| `research_brands` | `urls: string[]` (2–8), `focus?` | For each URL, fetches the homepage and, if it's a Shopify store, `/products.json?limit=10`. Extracts the theme-color meta, the most frequent hex/rgb colours in inline and linked CSS (cap the CSS fetched), font families (including `@font-face`, classified serif/sans/display/mono; icon fonts dropped) and Google Fonts links, nav labels, h1–h3 text, CTA button texts, variant-price quartiles (median, p25–p75) and currency, announcement bar text, and section headings. | Structured JSON per site + a cross-site summary (common colours, font styles, recurring sections, each site's price band plus an overall p25–p75 of the site medians, tone hints) |
 | `create_brand` | full `Brand` minus id/createdAt | Validates, makes the slug unique, saves to KV | `brand_id`, `style_guide_url` |
 | `update_brand` | `brand_id`, partial Brand | Merges and saves | updated brand, style guide URL |
 | `get_brand` / `list_brands` | — | Reads KV | brand(s) |
@@ -380,8 +380,8 @@ Read PLAN.md sections 2 and 6. Implement Phase 5.
 Read PLAN.md section 6 (research_brands). Implement Phase 6 in src/research/analyze.ts.
 - Fetch each URL with a browser-like User-Agent and a timeout; parallelise with a limit of 4; cap HTML at ~1.5MB and at most 3 linked stylesheets at ~500KB each.
 - Extract: <title>, meta description, theme-color, og:image, Google Fonts families + font-family declarations (rank by frequency), colours (hex/rgb in CSS, rank by frequency, drop near-white/near-black duplicates, return the top 8), nav link labels, h1–h3 texts (first 20), button/CTA texts, announcement bar text if detectable.
-- If the site is Shopify (detect via Shopify.theme / cdn.shopify.com), fetch /products.json?limit=10: return product titles, product types, option names, price min/max, and currency if found.
-- Return per-site results and a summary: common colour families, serif vs sans tendencies, recurring section types, price band. Never fail the whole call because one site failed; report per-site errors.
+- If the site is Shopify (detect via Shopify.theme / cdn.shopify.com), fetch /products.json?limit=10: return product titles, product types, option names, and a price band (median and p25–p75 of variant prices, not catalogue min/max) plus currency if found.
+- Return per-site results and a summary: common colour families, serif/sans/display/mono tendencies, recurring section types, each site's price band plus an overall p25–p75 of the site medians, and up to 10 tone hints from description, headings and hero copy (UI chrome filtered). Never fail the whole call because one site failed; report per-site errors.
 Test on https://gullylabs.com and https://getjustpour.com.
 ```
 
