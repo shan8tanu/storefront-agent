@@ -31,7 +31,8 @@ The owner wants to understand everything built (they'll explain it in an intervi
 
 ## Commands (Windows, PowerShell; repo at C:\Users\shant\Downloads\brandforge)
 - `npm run dev` (wrangler dev; KV, R2 and AI bindings are `remote: true` → local runs read/write PRODUCTION storage)
-- `npm run typecheck` · `npm run deploy`
+- `npm test` (vitest) · `npm run typecheck` · `npm run deploy` (runs tests first)
+- Showcase brands are locked: `node scripts/lock-brands.mjs [--unlock] kaapi-club thaila oonu` before editing them over MCP.
 - Secrets: `"value" | npx wrangler secret put NAME` (piping avoids PowerShell prompt issues). Set in prod: SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET, SHOPIFY_STOREFRONT_TOKEN. Non-secrets are `vars` in wrangler.jsonc.
 - Test tools: `npx @modelcontextprotocol/inspector` (web UI) or CLI mode. PowerShell 5.1 mangles quoted JSON args: put inputs in samples/*.json files.
 - Never print or commit `.dev.vars`.
@@ -68,3 +69,13 @@ The owner wants to understand everything built (they'll explain it in an intervi
 ## Working style with the owner
 - Plan briefly, then do; commit after each working step with a clear message.
 - After each phase: typecheck, deploy, test on the live URL, report what was verified and anything that differs from PLAN.md, and update PLAN.md if the design changed.
+
+## Code review findings (Dec 5, after Phase 7) — all 8 fixed, deployed
+1. ~~Stored XSS via product description~~ `src/render/sanitize-html.ts` allowlist sanitiser, applied in create_product and at PDP render (also feeds the meta description).
+2. ~~Stored XSS via references[].url~~ Shared `httpsUrl` (parsed protocol must be https:) for references, research_brands, create_product and image tool URLs; style guide links only https. generate_image `reference_image_urls` keep their own host allowlist (must work on http://localhost in dev).
+3. ~~Anyone can edit any brand~~ `Brand.locked` (not in BrandFields/BrandPatch). `getEditableBrand` guards update_brand, build_pdp, update_pdp, create_product, generate_image, set_product_images, set_variant_images. kaapi-club, thaila, oonu locked via `node scripts/lock-brands.mjs <ids>` (`--unlock` to edit them). Verified live: all three refuse. KV reads can lag ~60s after a lock change.
+4. ~~Playbook assumes web search~~ Step 2 fallback added (known homepages, bare domains, say research was limited).
+5. ~~No tests~~ vitest, `test/`, 35 tests; `npm test`; `npm run deploy` runs tests first. Tests are in the typecheck too.
+6. ~~KV races~~ Documented in README Known limitations.
+7. ~~PDP route raw brand param~~ All `/b/:brand` routes 404 early unless the param matches the slug pattern.
+8. ~~samples/*.test.json~~ Removed.

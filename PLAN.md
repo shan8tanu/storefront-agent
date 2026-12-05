@@ -166,8 +166,9 @@ Brand {
   imagery: { style: string; background: string; props: string[]; avoid: string[] }  // appended to every image prompt
   announcement?: string      // top bar text; must be true
   trustPoints: { icon?: string; label: string }[]   // max 4, shown under the buy buttons; must be true
-  references: { url: string; takeaways: string[] }[]
+  references: { url: string; takeaways: string[] }[]   // url is https only (javascript:/data: rejected)
   createdAt, updatedAt: string
+  locked?: boolean           // showcase brand: every mutating tool refuses it; set only via scripts/lock-brands.mjs
 }
 
 PdpConfig {
@@ -257,7 +258,7 @@ Reference patterns from Gully Labs and JustPour: announcement bar, star ratings 
 
 **Theming:** `render/theme.ts` turns the Brand into CSS custom properties (`--bg`, `--primary`, `--radius`, `--font-display`, …) plus a Google Fonts `<link>`. Section components use only those variables, so changing the brand restyles every page.
 
-**Data:** the server fetches the product live via the Storefront API at render time: title, descriptionHtml, images, options, variants (id, price, compareAtPrice, availableForSale, selectedOptions), and quantityAvailable if permitted. Variant data is embedded as JSON for the client script.
+**Data:** the server fetches the product live via the Storefront API at render time: title, descriptionHtml (run through the allowlist sanitiser in `render/sanitize-html.ts`), images, options, variants (id, price, compareAtPrice, availableForSale, selectedOptions), and quantityAvailable if permitted. Variant data is embedded as JSON for the client script.
 
 **Cart module (`cart.js`, browser):** calls the Storefront API directly with the public token.
 - `cartCreate` on first add, then saves the cart id in `localStorage` per brand (wrapped in try/catch)
@@ -295,6 +296,7 @@ Phase 3 carries the most risk, so it comes before the brand system.
 
 ## 9. Testing
 
+- **Unit:** `npm test` (vitest, `test/`): sanitisers, schema rules, research host blocking, money helpers. `npm run deploy` runs it first.
 - **Local:** `wrangler dev`, then point the MCP Inspector at `http://localhost:8787/mcp`.
 - **Images into Shopify** need a public URL. Test `create_product` with images only after deploying, or use any public placeholder image locally.
 - **Claude:** add the deployed `https://…workers.dev/mcp` as a custom connector, start a new chat, and run `launch_brand` or type "Create a specialty coffee brand for India and build its product page".
