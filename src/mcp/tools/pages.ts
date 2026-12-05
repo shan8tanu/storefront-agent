@@ -113,6 +113,32 @@ export function registerPageTools(server: McpServer, env: Env, urls: Urls) {
   );
 
   server.registerTool(
+    "get_pdp",
+    {
+      title: "Get product page layout",
+      description:
+        "Returns the saved product page layout for one product: the subtitle and the full list of sections in order, with their 0-based index. Read it before update_pdp, so ops use the right indices, and to check what a page already says. Read-only; works on any brand.",
+      annotations: { readOnlyHint: true },
+      inputSchema: z.object({
+        brand_id: slug,
+        product_handle: z.string().min(1),
+      }),
+    },
+    async ({ brand_id, product_handle }) => {
+      const pdp = await getPdp(env, brand_id, product_handle);
+      if (!pdp) return json({ found: false, brand_id, product_handle, next: "build_pdp creates the page layout." });
+      return json({
+        found: true,
+        pdp_url: urls.pdp(brand_id, product_handle),
+        subtitle: pdp.subtitle ?? null,
+        section_order: summary(pdp.sections),
+        sections: pdp.sections,
+        updated_at: pdp.updatedAt,
+      });
+    },
+  );
+
+  server.registerTool(
     "update_pdp",
     {
       title: "Update product page",

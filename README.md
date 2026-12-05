@@ -121,6 +121,7 @@ The reviewer only prompts in Claude. Storefront Agent does not contain a second 
 | `set_product_images` | Sets the product gallery in the order given. Images already on the product are kept, not re-uploaded. |
 | `set_variant_images` | Attaches one image per option value (usually Colour), so the gallery follows the chip. |
 | `build_pdp` | Sets the subtitle and the 5 to 7 sections under the buy box. |
+| `get_pdp` | Returns a page's subtitle and sections in order, so edits use the right indices. Read-only. |
 | `update_pdp` | Edits that layout with insert, remove, move or edit. |
 | `review_page` | Opens the live product page in a real browser (desktop or mobile) and returns screenshots plus checks. Read-only. |
 | `update_product` | Rewrites a product's title, description or type in Shopify, e.g. to fix copy warnings. |
@@ -134,6 +135,33 @@ Creating and selling are different APIs, on purpose.
 - **Checkout is Shopify's.** We never build a payment page. The cart appends `channel=headless-storefronts` to the checkout URL so a password-protected dev store still opens checkout.
 
 A brand is a vendor plus a `brand:<id>` tag on one development store. Stores cannot be created through the API, so every brand shares this store and is separated by that tag.
+
+## Quality checks
+
+`npm run audit` checks every brand on the live server without an LLM or any secret. For each product page it checks:
+- the page returns 200;
+- a Storefront API cart with the first available variant returns a checkout URL;
+- every text colour pair in the palette is at least 4.5:1;
+- the copy lint finds nothing in the brand, page or product;
+- the page shows 5 to 7 content sections;
+- there are at least 5 product images, and each colour has its own image;
+- the visible page has no em dashes;
+- images come only from this server and cdn.shopify.com.
+
+It also reports page weight. It reuses the server's own lint and contrast code, and writes `evals/audit.md`.
+
+Latest run (2026-12-05 13:24 UTC, 4 of 4 pages pass):
+
+| Brand | Product | PDP | Cart | Contrast | Copy warnings | Sections | Images | Variant images | Em dashes | Other image hosts | Weight (HTML + images) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kaapi Club | chikmagalur-chaos-blend | ✓ 200 (424 ms) | ✓ | ✓ | ✓ 0 | ✓ 7 | ✓ 5 | n/a | ✓ 0 | ✓ none | 49 KB + 966 KB |
+| Thaila | campus-sling | ✓ 200 (433 ms) | ✓ | ✓ | ✓ 0 | ✓ 7 (8 saved) | ✓ 7 | ✓ 3 colours, 3 images | ✓ 0 | ✓ none | 50 KB + 3610 KB |
+| Oonu | dhauladhar-crewneck | ✓ 200 (418 ms) | ✓ | ✓ | ✓ 0 | ✓ 7 (8 saved) | ✓ 7 | ✓ 3 colours, 3 images | ✓ 0 | ✓ none | 51 KB + 4962 KB |
+| Aanch | jolokia-45 | ✓ 200 (423 ms) | ✓ | ✓ | ✓ 0 | ✓ 7 | ✓ 5 | n/a | ✓ 0 | ✓ none | 48 KB + 1582 KB |
+
+The audit also shows where to improve next: the section images (feature split, gallery strip) are served from `/img/` at their full generated size, about 1 MB each, while Shopify's CDN images arrive resized. That is most of the image weight above.
+
+`npm run eval:agent` is the optional agent eval. With `ANTHROPIC_API_KEY` set, it runs 3 briefs in different categories (tea, candles, men's skincare) through the Claude API with this server connected through the MCP connector, unattended and in autopilot. It records tool calls, tool errors, web searches, images, tokens and time per brief, audits the brands they create, and writes `evals/runs/<date>.md`. Then it archives those brands: products get the tag `brand:eval` and status ARCHIVED, and the brand is locked and taken off the landing page. Each brief costs a few dollars. `--dry-run` checks the setup without calling Claude.
 
 ## Safety and honesty
 
