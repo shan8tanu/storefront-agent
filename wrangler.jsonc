@@ -16,7 +16,7 @@
 	"rules": [
 		{
 			"type": "Text",
-			"globs": ["**/cart.js"],
+			"globs": ["**/cart.js", "**/app-with-deps"],
 			"fallthrough": true
 		}
 	],

@@ -2,11 +2,12 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { httpsUrl, slug } from "../../brand/schema";
 import { copyWarningsResult, lintCopy } from "../../brand/lint";
-import { getEditableBrand } from "../../brand/store";
+import { getBrand, getEditableBrand, getPdp } from "../../brand/store";
 import type { Env } from "../../env";
 import { adminGraphql, adminProductUrl, getPublicationId } from "../../shopify/admin";
 import { sanitizeHtml } from "../../render/sanitize-html";
 import { getProductByHandle } from "../../shopify/storefront";
+import { PRODUCT_CARD_TOOL_META, productCardData } from "../app";
 import { json, type Urls } from "../urls";
 
 const PRODUCT_SET = `
@@ -270,16 +271,19 @@ export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
     {
       title: "Get product (storefront view)",
       description:
-        "Reads a product by handle through the Storefront API, i.e. exactly what the Headless storefront and product page can see: title, description, options, variants (ids, prices, compare-at, availability), and images. Returns found: false if the product doesn't exist or isn't published to the Headless storefront.",
+        "Reads a product by handle through the Storefront API, i.e. exactly what the Headless storefront and product page can see: title, description, options, variants (ids, prices, compare-at, availability), and images. Returns found: false if the product doesn't exist or isn't published to the Headless storefront. In clients that support MCP Apps the result also shows as an interactive product card in the chat.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         handle: z.string().min(1).describe("Product handle returned by create_product."),
       }),
+      _meta: PRODUCT_CARD_TOOL_META,
     },
     async ({ handle }) => {
       const product = await getProductByHandle(env, handle);
       if (!product) return json({ found: false, handle });
-      return json({
+      const brandTag = product.tags.find((t) => t.startsWith("brand:"));
+      const brand = brandTag ? await getBrand(env, brandTag.slice("brand:".length)) : null;
+      const text = json({
         found: true,
         id: product.id,
         handle: product.handle,
@@ -301,6 +305,10 @@ export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
           compare_at_price: v.compareAtPrice,
         })),
       });
+      if (!brand) return text;
+      const pdp = await getPdp(env, brand.id, product.handle);
+      // Rendered as an interactive product card by clients that support MCP Apps; ignored by others.
+      return { ...text, structuredContent: { product_card: productCardData(brand, product, urls, pdp?.subtitle) } };
     },
   );
 

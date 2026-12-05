@@ -5,7 +5,7 @@ import { getBrand, getPdp, listBrands } from "./brand/store";
 import type { Env } from "./env";
 import { serveImage } from "./images/store";
 import { createMcpServer } from "./mcp/server";
-import { cartJsResponse } from "./render/assets";
+import { cartJsResponse, mcpAppJsResponse } from "./render/assets";
 import { renderFavicon } from "./render/favicon";
 import { renderHome } from "./render/home";
 import { shopifyImage } from "./render/html";
@@ -48,6 +48,8 @@ app.get("/", async (c) => {
 });
 
 app.get("/assets/cart.js", (c) => cartJsResponse(c.req.query("v")));
+
+app.get("/assets/mcp-app.js", (c) => mcpAppJsResponse(c.req.query("v")));
 
 app.get("/img/*", (c) => serveImage(c.env, decodeURIComponent(c.req.path.slice("/img/".length))));
 

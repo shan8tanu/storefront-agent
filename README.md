@@ -12,6 +12,7 @@ Landing page, with the connector URL, the sample brands and example prompts: htt
 - **Images with a self-check.** `generate_image` returns a 512px preview with the result, so Claude looks at each packshot. If the label text is wrong or doesn't match the wordmark, the playbook has it regenerate once with a more specific description. The other shots for a product are requested in parallel.
 - **Page review.** `review_page` opens the finished product page in a real browser (Cloudflare Browser Run) at desktop and mobile widths. It returns up to 3 screenshots plus checks: console errors, failed requests, broken images, horizontal overflow at 375px, low-contrast palette pairs and copy warnings. The playbook has Claude review both widths after building the page and fix what it finds, at most 2 rounds.
 - **Logo on the packaging.** `generate_image` can attach the brand's own logo (rendered from its SVG to a PNG and cached) as a reference image, so packshot labels carry the real logo instead of an invented one.
+- **Product card in the chat (MCP Apps).** `build_pdp` and `get_product` link to an interactive card (`ui://storefront-agent/product-card.html`): the product gallery, price, variant chips that swap the image and price, and buttons that open the product page (with the chosen variant) and the style guide. See "Product card in Claude" below.
 - **Copy lint.** Every tool that writes copy returns `copy_warnings` for em dashes, exclamation marks and a list of overused phrases ("elevate", "curated", "not just", "hits different" and others), with where each one is. Claude fixes them with the update tools before finishing.
 - **Real Shopify products and checkout.** Products, variants and images are created through the Admin API. The page reads them live, the cart uses the Storefront API, and checkout is Shopify's.
 - **Two modes.** Autopilot or guided, described below.
@@ -63,6 +64,16 @@ Pages already on the server:
 Each brand also has a shop at `/b/<brand>`.
 
 **Test checkout.** Add to cart, then Checkout. The store uses Shopify's Bogus Gateway: card number `1`, any future expiry, any CVV. A successful order shows in the Shopify admin. Prices are in INR and checkout is in English (`/en-in`).
+
+## Product card in Claude
+
+Clients that support MCP Apps render the result of `build_pdp` and `get_product` as a small product card inside the chat. It shows the gallery with thumbnails, the brand name, title and subtitle, the price with any sale badge, and variant chips. Picking a colour or size updates the price and switches to that variant's image. "Open product page" and "Open style guide" ask the host to open the page in a new tab, and the product page link carries the chosen variant. Add to cart and checkout stay on the product page, where Shopify handles them.
+
+How it is built:
+- The card is a `ui://` HTML resource (`text/html;profile=mcp-app`) using the official MCP Apps client, served from this server at `/assets/mcp-app.js`, not from a public CDN. Its CSP allows only this server, cdn.shopify.com and Google Fonts.
+- The tools send the card data as `structuredContent`. The card builds its DOM with `textContent` and accepts only https image and link URLs. It holds no secrets.
+- **Fallback:** the tools' text result is unchanged, so clients without MCP Apps (Claude Code, the MCP Inspector, older clients) show the same JSON as before, and Claude reads the same data either way.
+- Claude's documentation says interactive UI in custom connectors is not enabled in every organization, so whether the card appears depends on the account. It was verified with a minimal MCP Apps host that loads the real card and tool result from the live server.
 
 ## Why Claude is the agent
 

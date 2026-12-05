@@ -5,6 +5,7 @@ import { getEditableBrand, getPdp, savePdp } from "../../brand/store";
 import type { Env } from "../../env";
 import { copyWarningsResult, lintCopy } from "../../brand/lint";
 import { getProductByHandle } from "../../shopify/storefront";
+import { PRODUCT_CARD_TOOL_META, productCardData } from "../app";
 import { json, type Urls } from "../urls";
 
 const SECTION_GUIDE = [
@@ -72,8 +73,9 @@ export function registerPageTools(server: McpServer, env: Env, urls: Urls) {
         "Creates (or fully replaces) the product page layout for one product: the subtitle under the title and the content sections shown below the buy box, in order.",
         "Call after create_product. Pick 5 to 7 sections that suit the category, and skip any that would not say something specific: e.g. coffee = notes (tasting) + how_to (brew guide) + comparison; bags = notes (materials, dimensions) + how_to (care) + gallery_strip; sweaters = story (makers) + notes (fabric, fit) + how_to (care).",
         SECTION_GUIDE,
-        "The product must exist and be tagged with this brand. Returns pdp_url (share it), plus shop and style guide URLs.",
+        "The product must exist and be tagged with this brand. Returns pdp_url (share it), plus shop and style guide URLs. In clients that support MCP Apps the result also shows as an interactive product card in the chat.",
       ].join(" "),
+      _meta: PRODUCT_CARD_TOOL_META,
       inputSchema: z.object({
         brand_id: slug,
         product_handle: z.string().min(1).describe("Handle returned by create_product"),
@@ -87,7 +89,7 @@ export function registerPageTools(server: McpServer, env: Env, urls: Urls) {
       }),
     },
     async ({ brand_id, product_handle, subtitle, sections }) => {
-      await assertBrandProduct(env, brand_id, product_handle);
+      const { brand, product } = await assertBrandProduct(env, brand_id, product_handle);
       const pdp = PdpConfig.parse({
         brandId: brand_id,
         productHandle: product_handle,
@@ -96,13 +98,17 @@ export function registerPageTools(server: McpServer, env: Env, urls: Urls) {
         updatedAt: new Date().toISOString(),
       });
       await savePdp(env, pdp);
-      return json({
-        pdp_url: urls.pdp(brand_id, product_handle),
-        shop_url: urls.shop(brand_id),
-        style_guide_url: urls.style(brand_id),
-        sections: summary(pdp.sections),
-        ...copyWarningsResult(lintCopy({ subtitle: pdp.subtitle, sections: pdp.sections }), "update_pdp"),
-      });
+      return {
+        ...json({
+          pdp_url: urls.pdp(brand_id, product_handle),
+          shop_url: urls.shop(brand_id),
+          style_guide_url: urls.style(brand_id),
+          sections: summary(pdp.sections),
+          ...copyWarningsResult(lintCopy({ subtitle: pdp.subtitle, sections: pdp.sections }), "update_pdp"),
+        }),
+        // Rendered as an interactive product card by clients that support MCP Apps; ignored by others.
+        structuredContent: { product_card: productCardData(brand, product, urls, pdp.subtitle) },
+      };
     },
   );
 
