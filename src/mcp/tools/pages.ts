@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { formatZodError, ICON_NAMES, PdpConfig, PdpOp, Sections, slug, type Section } from "../../brand/schema";
-import { getBrand, getPdp, savePdp } from "../../brand/store";
+import { getEditableBrand, getPdp, savePdp } from "../../brand/store";
 import type { Env } from "../../env";
 import { getProductByHandle } from "../../shopify/storefront";
 import { json, type Urls } from "../urls";
@@ -15,8 +15,7 @@ const SECTION_GUIDE = [
 ].join(" ");
 
 async function assertBrandProduct(env: Env, brandId: string, handle: string) {
-  const brand = await getBrand(env, brandId);
-  if (!brand) throw new Error(`No brand "${brandId}". Call list_brands to see existing ids.`);
+  const brand = await getEditableBrand(env, brandId);
   const product = await getProductByHandle(env, handle);
   if (!product) {
     throw new Error(`No product "${handle}" is visible on the storefront. Check the handle returned by create_product.`);
@@ -129,6 +128,7 @@ export function registerPageTools(server: McpServer, env: Env, urls: Urls) {
         throw new Error("Nothing to update: pass subtitle, sections, or ops.");
       }
       if (sections && ops?.length) throw new Error("Pass either sections (replace) or ops (patch), not both.");
+      await getEditableBrand(env, brand_id);
       const existing = await getPdp(env, brand_id, product_handle);
       if (!existing) throw new Error(`No product page for ${brand_id}/${product_handle} yet. Call build_pdp first.`);
 

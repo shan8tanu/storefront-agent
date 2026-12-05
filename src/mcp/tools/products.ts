@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { httpsUrl, slug } from "../../brand/schema";
-import { getBrand } from "../../brand/store";
+import { getEditableBrand } from "../../brand/store";
 import type { Env } from "../../env";
 import { adminGraphql, adminProductUrl, getPublicationId } from "../../shopify/admin";
 import { sanitizeHtml } from "../../render/sanitize-html";
@@ -174,8 +174,7 @@ export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
       inputSchema: createProductInput,
     },
     async (input) => {
-      const brand = await getBrand(env, input.brand_id);
-      if (!brand) throw new Error(`No brand "${input.brand_id}". Create it with create_brand or check list_brands.`);
+      const brand = await getEditableBrand(env, input.brand_id);
       validateVariants(input);
 
       const descriptionHtml = sanitizeHtml(input.description_html);

@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { httpsUrl, slug } from "../../brand/schema";
-import { getBrand } from "../../brand/store";
+import { getBrand, getEditableBrand } from "../../brand/store";
 import type { Env } from "../../env";
 import { buildPrompt, IMAGE_KINDS } from "../../images/prompts";
 import { ASPECTS, imageProvider } from "../../images/provider";
@@ -61,7 +61,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
       }),
     },
     async ({ brand_id, subject, kind, aspect, label_text, reference_image_urls }) => {
-      const brand = await requireBrand(env, brand_id);
+      const brand = await getEditableBrand(env, brand_id);
       const usage = await checkQuota(env, brand_id);
       const refs = await Promise.all((reference_image_urls ?? []).map((u) => loadReference(env, u, ownHosts)));
       const prompt = buildPrompt({ brand, subject, kind, labelText: label_text, hasReferences: refs.length > 0 });
@@ -143,7 +143,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
       }),
     },
     async ({ brand_id, handle, image_urls, mode }) => {
-      await requireBrand(env, brand_id);
+      await getEditableBrand(env, brand_id);
       const product = await getProductMedia(env, handle);
       if (!product) throw new Error(`No product with handle "${handle}".`);
       if (!product.tags.includes(`brand:${brand_id}`)) {
@@ -181,7 +181,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
       }),
     },
     async ({ brand_id, handle, option_name, images }) => {
-      await requireBrand(env, brand_id);
+      await getEditableBrand(env, brand_id);
       const product = await getProductMedia(env, handle);
       if (!product) throw new Error(`No product with handle "${handle}".`);
       if (!product.tags.includes(`brand:${brand_id}`)) {

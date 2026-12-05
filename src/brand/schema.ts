@@ -192,6 +192,9 @@ export const Brand = BrandFields.extend({
   id: slug,
   createdAt: z.string(),
   updatedAt: z.string(),
+  /** Showcase brands are read-only over MCP. Not in BrandFields/BrandPatch, so no tool can set or clear it;
+   * toggle it with scripts/lock-brands.mjs (writes KV directly). */
+  locked: z.boolean().optional(),
 });
 
 /** update_brand input: nested objects merge, arrays replace. */

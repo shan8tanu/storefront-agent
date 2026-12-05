@@ -29,6 +29,20 @@ export async function getBrand(env: Env, id: string): Promise<Brand | null> {
   return env.BRANDS.get<Brand>(brandKey(id), "json");
 }
 
+export function assertUnlocked(brand: Brand): Brand {
+  if (brand.locked) {
+    throw new Error(`"${brand.name}" (${brand.id}) is a showcase brand; create your own with create_brand.`);
+  }
+  return brand;
+}
+
+/** For every tool that changes a brand or what it sells: exists and isn't a locked showcase brand. */
+export async function getEditableBrand(env: Env, id: string): Promise<Brand> {
+  const brand = await getBrand(env, id);
+  if (!brand) throw new Error(`No brand "${id}". Call list_brands to see existing ids.`);
+  return assertUnlocked(brand);
+}
+
 /** First free id among base, base-2, base-3, ... */
 export async function uniqueBrandId(env: Env, base: string): Promise<string> {
   for (let n = 1; n < 100; n++) {

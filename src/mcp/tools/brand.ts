@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { Brand, BrandFields, BrandPatch, formatZodError, ICON_NAMES, slug } from "../../brand/schema";
-import { getBrand, listBrands, saveBrand, slugify, uniqueBrandId } from "../../brand/store";
+import { getBrand, getEditableBrand, listBrands, saveBrand, slugify, uniqueBrandId } from "../../brand/store";
 import { sanitizeSvg } from "../../brand/svg";
 import type { Env } from "../../env";
 import { fontWarnings } from "../../render/theme";
@@ -89,8 +89,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
       }),
     },
     async ({ brand_id, changes }) => {
-      const existing = await getBrand(env, brand_id);
-      if (!existing) throw new Error(`No brand "${brand_id}". Call list_brands to see existing ids.`);
+      const existing = await getEditableBrand(env, brand_id);
       const merged = deepMerge(existing as unknown as Json, changes as Json);
       if (merged.announcement === "") delete merged.announcement;
       merged.updatedAt = new Date().toISOString();
@@ -109,7 +108,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
     {
       title: "Get brand",
       description:
-        "Returns the full saved brand (palette, typography, voice, imagery rules, trust points...) plus its style guide and shop URLs. Read it before writing copy, planning images or editing, so you stay on-brand.",
+        "Returns the full saved brand (palette, typography, voice, imagery rules, trust points...) plus its style guide and shop URLs. Read it before writing copy, planning images or editing, so you stay on-brand. locked: true marks a showcase brand that no tool can change.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({ brand_id: slug }),
     },
@@ -125,7 +124,7 @@ export function registerBrandTools(server: McpServer, env: Env, urls: Urls) {
     {
       title: "List brands",
       description:
-        "Lists every saved brand (id, name, category, created date) with style guide and shop URLs. Use it to find a brand_id when the user refers to a brand by name.",
+        "Lists every saved brand (id, name, category, created date) with style guide and shop URLs. Use it to find a brand_id when the user refers to a brand by name. Some are read-only showcase brands (get_brand shows locked: true): look at them for inspiration, but build new work with create_brand.",
       annotations: { readOnlyHint: true },
     },
     async () => {
