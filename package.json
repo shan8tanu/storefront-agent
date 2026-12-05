@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "wrangler dev",
     "dev:local": "wrangler dev --local",
-    "deploy": "wrangler deploy",
+    "deploy": "vitest run && wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "cf-typegen": "wrangler types --include-env=false"
+    "cf-typegen": "wrangler types --include-env=false",
+    "test": "vitest run"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
     "wrangler": "^4.171.0"
   }
 }
