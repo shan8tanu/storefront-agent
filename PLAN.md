@@ -334,7 +334,7 @@ Phase 3 carries the most risk, so it comes before the brand system.
 - **Unit:** `npm test` (vitest, `test/`): sanitisers, schema rules, research host blocking, money helpers. `npm run deploy` runs it first.
 - **Local:** `wrangler dev`, then point the MCP Inspector at `http://localhost:8787/mcp`.
 - **Images into Shopify** need a public URL. Test `create_product` with images only after deploying, or use any public placeholder image locally.
-- **Claude:** add the deployed `https://…workers.dev/mcp` as a custom connector, start a new chat, and run `launch_brand` or type "Create a specialty coffee brand for India and build its product page".
+- **Claude:** Customize > Connectors > Add > Custom > Web, paste the deployed `https://…workers.dev/mcp` (no authentication), start a new chat, and run `launch_brand` or type "Create a specialty coffee brand for India and build its product page".
 - **Checkout:** add to cart → Checkout → Bogus Gateway card `1` → the order appears in admin.
 
 ## 10. README / write-up (for the reviewer)

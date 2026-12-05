@@ -41,6 +41,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 | Next 5: MCP Apps product card | Done, deployed, verified with a minimal MCP Apps host in the browser (real resource + real get_product result, official App client): renders with brand colours and font, chips swap price and image, both buttons send ui/open-link (product page with ?variant=). Not seen inside Claude itself (custom-connector UI depends on the org); text fallback unchanged. 93 tests |
 | Next 6: Audit and eval scripts | Done. `npm run audit`: 4 of 4 pages pass (sections counted as rendered); finding: /img/ section images are full size (~1 MB each). `npm run eval:agent` built and checked (`--dry-run` reaches /mcp and finds the archive credentials) but NOT run: no ANTHROPIC_API_KEY here, and the archive path is untested. New read-only `get_pdp` tool. 97 tests |
 | Repo cleanup (Dec 5) | Prompt files removed (NEXT_PROMPTS.md, PLAN.md section 11; still in git history); owner checklist moved to Open below; stale samples/ removed (test fixture now test/fixtures/brand.oonu.json); .cursor/ untracked; dead PLAYBOOK constant removed; PLAN.md layout, AGENTS.md, README Next refreshed; finished backlog and review sections condensed into "Open" and "Security review" |
+| Landing instructions, rationale backfill, voice samples (Dec 5) | Connector path is now Customize > Connectors > Add > Custom > Web (landing page, README, PLAN, CLAUDE). All 4 showcase brands have a rationale (landscape from their stored references, the gap, 3 names with the chosen one; Thaila and Oonu say their read is narrow, with one reference each) and 3 sample lines each, at most one slogan. No copy_warnings; brands re-locked; style guides show the full "Why this brand" |
 
 ## Commands (Windows, PowerShell; repo at C:\Users\shant\Downloads\brandforge)
 - `npm run dev` (wrangler dev; KV, R2 and AI bindings are `remote: true` → local runs read/write PRODUCTION storage)
@@ -85,7 +86,7 @@ The owner wants to understand everything built (they'll explain it in an intervi
 
 ## Open
 - Owner's manual steps:
-  1. In Claude: remove the old connector, add https://storefront-agent.msc-test.workers.dev/mcp as "Storefront Agent".
+  1. In Claude: remove the old connector, then Customize > Connectors > Add > Custom > Web, paste https://storefront-agent.msc-test.workers.dev/mcp (no authentication), name it "Storefront Agent".
   2. Test both modes in new chats: "Help me create a skincare brand for men in their 20s" (should start guided) and "Just build me a premium tea brand, surprise me" (should run through). Check whether the MCP Apps product card shows.
   3. Second-account test: add the connector from a different Claude account and run one brief.
   4. Record the demo (3 to 5 minutes): brief, live run, checkout and order in Shopify admin, quick tour of the showcase brands.
@@ -93,7 +94,6 @@ The owner wants to understand everything built (they'll explain it in an intervi
   6. After submission: delete the legacy redirect worker (`npx wrangler delete --config legacy-redirect/wrangler.jsonc`); rotate the Shopify client secret.
 - Not yet run: `npm run eval:agent` (needs ANTHROPIC_API_KEY); its archive step is untested.
 - Audit finding left open on purpose: PDP section images are served from /img/ at full size (about 1 MB each). Fix: resized variants via the IMAGE_TRANSFORMS binding plus a srcset in the section templates.
-- The showcase brands predate `Brand.rationale`, so their style guides show references but no decision trail.
 
 ## Working style with the owner
 - Plan briefly, then do; commit after each working step with a clear message.

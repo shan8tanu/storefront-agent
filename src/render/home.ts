@@ -120,7 +120,7 @@ export function renderHome({ mcpUrl, brands, repoUrl }: HomeInput): string {
   <h1>Storefront Agent</h1>
   <p>An MCP server that lets Claude design a brand and publish a Shopify product page you can buy from.</p>
   <div class="copy-row"><code class="mono" id="connector">${esc(mcpUrl)}</code>${copyButton(mcpUrl, "Copy connector URL")}</div>
-  <p class="hint">In Claude, add it as a custom connector (Settings, Connectors, Add custom connector) with no authentication, then start a new chat.</p>
+  <p class="hint">In Claude, go to Customize &gt; Connectors &gt; Add &gt; Custom &gt; Web, paste this URL and leave authentication empty. Then start a new chat.</p>
 
   <h2>Brands</h2>
   ${brands.length ? `<ul class="grid">${brands.map(brandCard).join("")}</ul>` : "<p>No brands yet.</p>"}

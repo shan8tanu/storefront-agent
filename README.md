@@ -25,7 +25,7 @@ Connector URL (no auth; this is a demo store):
 https://storefront-agent.msc-test.workers.dev/mcp
 ```
 
-In Claude, open **Settings → Connectors → Add custom connector**. Name it Storefront Agent and paste that URL. Leave authentication empty. Start a new chat. The server instructions tell Claude to call `brand_playbook` before a new brand. If your client lists MCP prompts, you can also start from the `launch_brand` prompt (category, market, audience, price point, notes).
+In Claude, go to **Customize > Connectors > Add > Custom > Web**, paste that URL and leave authentication empty (name it Storefront Agent if asked). Start a new chat. The server instructions tell Claude to call `brand_playbook` before a new brand. If your client lists MCP prompts, you can also start from the `launch_brand` prompt (category, market, audience, price point, notes).
 
 Three briefs, three categories:
 
