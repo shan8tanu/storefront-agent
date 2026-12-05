@@ -4,6 +4,7 @@ import type { BrandProductSummary, StorefrontProduct } from "../shopify/storefro
 import { esc, formatMoney, numericId, percentOff, scriptJson, shopifyImage, shopifySrcset } from "./html";
 import { brandIcon, icons } from "./icons";
 import { renderLayout, spinner } from "./layout";
+import { sanitizeHtml } from "./sanitize-html";
 import { renderSections } from "./sections";
 
 const PDP_CSS = `
@@ -142,6 +143,8 @@ export function renderPdp({ env, brand, product, pdp, related, requestedVariant 
     image: v.image?.url ?? null,
   }));
   const selected = pickInitialVariant(variants, requestedVariant);
+  // Sanitise at render time too: the description can be edited in Shopify admin, not only via create_product.
+  const descriptionHtml = sanitizeHtml(product.descriptionHtml);
   // Lead with the selected variant's image so the first paint matches the selected colour.
   const images = (() => {
     const nodes = product.images.nodes;
@@ -253,7 +256,7 @@ export function renderPdp({ env, brand, product, pdp, related, requestedVariant 
 
       <div class="description">
         <h2 class="display">The details</h2>
-        <div class="prose">${product.descriptionHtml}</div>
+        <div class="prose">${descriptionHtml}</div>
       </div>
     </div>
   </section>
@@ -285,7 +288,7 @@ export function renderPdp({ env, brand, product, pdp, related, requestedVariant 
     env,
     brand,
     title: `${product.title} | ${brand.name}`,
-    description: plainText(product.descriptionHtml),
+    description: plainText(descriptionHtml),
     image: firstImage ? shopifyImage(firstImage, 1200) : undefined,
     css: PDP_CSS + sections.css,
     body,

@@ -4,6 +4,7 @@ import { slug } from "../../brand/schema";
 import { getBrand } from "../../brand/store";
 import type { Env } from "../../env";
 import { adminGraphql, adminProductUrl, getPublicationId } from "../../shopify/admin";
+import { sanitizeHtml } from "../../render/sanitize-html";
 import { getProductByHandle } from "../../shopify/storefront";
 import { json, type Urls } from "../urls";
 
@@ -77,7 +78,12 @@ const createProductInput = z.object({
     .string()
     .min(1)
     .describe("Customer-facing product name, e.g. 'Campus Sling', 'Dhauladhar Crewneck', 'Chikmagalur Chaos Blend'."),
-  description_html: z.string().describe("Product description as simple HTML (<p>, <ul>, <strong>)."),
+  description_html: z
+    .string()
+    .max(20000)
+    .describe(
+      "Product description as simple HTML. Allowed: p, br, ul, ol, li, strong, em, b, i, h3, h4, and a with an https href. Everything else (other tags, all attributes, scripts) is removed.",
+    ),
   product_type: z.string().optional().describe("Merchant category, e.g. 'Sling Bag', 'Sweater', 'Coffee'."),
   tags: z.array(z.string()).default([]).describe("Searchable keywords. The brand tag is added automatically."),
   options: z
@@ -172,13 +178,14 @@ export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
       if (!brand) throw new Error(`No brand "${input.brand_id}". Create it with create_brand or check list_brands.`);
       validateVariants(input);
 
+      const descriptionHtml = sanitizeHtml(input.description_html);
       const tags = [...new Set([...input.tags, `brand:${brand.id}`])];
       const files = input.image_urls.map((url) => ({ originalSource: url, alt: input.title, contentType: "IMAGE" }));
 
       const { productSet } = await adminGraphql<ProductSetResult>(env, PRODUCT_SET, {
         input: {
           title: input.title,
-          descriptionHtml: input.description_html,
+          descriptionHtml,
           productType: input.product_type,
           vendor: brand.name,
           tags,
@@ -222,6 +229,9 @@ export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
         vendor: product.vendor,
         tags: product.tags,
         published_to_headless: published,
+        ...(descriptionHtml !== input.description_html && {
+          description_note: "Unsupported HTML was removed from description_html (only simple formatting tags are kept).",
+        }),
         ...(publishError && {
           publish_error: `Product was created but not published: ${publishError}. Don't recreate it.`,
         }),
