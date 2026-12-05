@@ -1,0 +1,24 @@
+{
+  "brand_id": "kaapi-club",
+  "title": "Chikmagalur Chaos Blend",
+  "description_html": "<p>Our loudest roast. Chikmagalur Arabica taken medium-dark for a thick, chocolatey cup that stands up to milk and sugar, or not.</p><ul><li>Tastes like dark chocolate, jaggery and roasted almond</li><li>Brews beautifully in a steel filter, French press or moka pot</li></ul>",
+  "product_type": "Coffee",
+  "tags": ["coffee", "medium-dark-roast", "chikmagalur"],
+  "options": [
+    { "name": "Size", "values": ["250g", "500g"] },
+    { "name": "Grind", "values": ["Whole bean", "Filter", "Espresso"] }
+  ],
+  "variants": [
+    { "option_values": { "Size": "250g", "Grind": "Whole bean" }, "price": 499, "compare_at_price": 599, "sku": "KC-CCB-250-WB" },
+    { "option_values": { "Size": "250g", "Grind": "Filter" }, "price": 499, "compare_at_price": 599, "sku": "KC-CCB-250-FI" },
+    { "option_values": { "Size": "250g", "Grind": "Espresso" }, "price": 499, "compare_at_price": 599, "sku": "KC-CCB-250-ES" },
+    { "option_values": { "Size": "500g", "Grind": "Whole bean" }, "price": 899, "compare_at_price": 1049, "sku": "KC-CCB-500-WB" },
+    { "option_values": { "Size": "500g", "Grind": "Filter" }, "price": 899, "compare_at_price": 1049, "sku": "KC-CCB-500-FI" },
+    { "option_values": { "Size": "500g", "Grind": "Espresso" }, "price": 899, "compare_at_price": 1049, "sku": "KC-CCB-500-ES" }
+  ],
+  "image_urls": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/South_Indian_Filter_Kaapi_aka_Coffee_01.jpg/1280px-South_Indian_Filter_Kaapi_aka_Coffee_01.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/c/c5/Roasted_coffee_beans.jpg",
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/South_Indian_Filter_Kaapi_aka_Coffee_04.jpg/1280px-South_Indian_Filter_Kaapi_aka_Coffee_04.jpg"
+  ]
+}

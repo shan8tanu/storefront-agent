@@ -1,11 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { slug } from "../../brand/schema";
+import { getBrand } from "../../brand/store";
 import type { Env } from "../../env";
 import { adminGraphql, adminProductUrl, getPublicationId } from "../../shopify/admin";
 import { getProductByHandle } from "../../shopify/storefront";
-
-// Phase 4 replaces this with a KV brand lookup and makes brand_id required.
-const TEST_BRAND = { id: "test", name: "Brand Forge Test" };
+import { json, type Urls } from "../urls";
 
 const PRODUCT_SET = `
   mutation CreateProduct($input: ProductSetInput!) {
@@ -72,19 +72,22 @@ interface ProductSetResult {
 }
 
 const createProductInput = z.object({
-  brand_id: z
+  brand_id: slug.describe("Brand id from create_brand; the product is sold under that brand's name."),
+  title: z
     .string()
-    .optional()
-    .describe("Brand the product belongs to. Optional for now; omit it to use the test brand."),
-  title: z.string().min(1).describe("Customer-facing product name, e.g. 'Monsoon Malabar Medium Roast'."),
+    .min(1)
+    .describe("Customer-facing product name, e.g. 'Campus Sling', 'Dhauladhar Crewneck', 'Chikmagalur Chaos Blend'."),
   description_html: z.string().describe("Product description as simple HTML (<p>, <ul>, <strong>)."),
-  product_type: z.string().optional().describe("Merchant category, e.g. 'Coffee'."),
+  product_type: z.string().optional().describe("Merchant category, e.g. 'Sling Bag', 'Sweater', 'Coffee'."),
   tags: z.array(z.string()).default([]).describe("Searchable keywords. The brand tag is added automatically."),
   options: z
     .array(
       z.object({
-        name: z.string().min(1).describe("Option name, e.g. 'Size'."),
-        values: z.array(z.string().min(1)).min(1).describe("Allowed values, e.g. ['250g', '500g']."),
+        name: z.string().min(1).describe("Option name, e.g. 'Size', 'Colour', 'Material', 'Grind'."),
+        values: z
+          .array(z.string().min(1))
+          .min(1)
+          .describe("Allowed values, e.g. ['S', 'M', 'L', 'XL'], ['Olive', 'Clay'], ['250g', '500g']."),
       }),
     )
     .min(1)
@@ -95,8 +98,8 @@ const createProductInput = z.object({
       z.object({
         option_values: z
           .record(z.string(), z.string())
-          .describe("Map of option name to value, e.g. { \"Size\": \"250g\", \"Grind\": \"Filter\" }."),
-        price: z.number().positive().describe("Price in the store currency (INR), e.g. 549."),
+          .describe('Map of option name to value, e.g. { "Colour": "Olive", "Size": "M" } or { "Size": "250g", "Grind": "Filter" }.'),
+        price: z.number().positive().describe("Price in the store currency (INR), e.g. 549, 1899, 3499."),
         compare_at_price: z
           .number()
           .positive()
@@ -116,11 +119,6 @@ const createProductInput = z.object({
 });
 
 type CreateProductInput = z.infer<typeof createProductInput>;
-
-function resolveBrand(brandId: string | undefined) {
-  if (brandId === undefined || brandId === TEST_BRAND.id) return TEST_BRAND;
-  throw new Error(`Unknown brand_id "${brandId}". Brands aren't stored yet; omit brand_id to use the test brand.`);
-}
 
 function validateVariants({ options, variants }: CreateProductInput) {
   const optionNames = options.map((o) => o.name);
@@ -154,24 +152,23 @@ function validateVariants({ options, variants }: CreateProductInput) {
   });
 }
 
-const json = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] });
-
-export function registerProductTools(server: McpServer, env: Env) {
+export function registerProductTools(server: McpServer, env: Env, urls: Urls) {
   server.registerTool(
     "create_product",
     {
       title: "Create product in Shopify",
       description: [
-        "Creates a real, ACTIVE product in the Shopify store and publishes it to the Headless storefront so its product page and cart can use it.",
-        "Call once per product, after the brand exists and images are generated. Each call creates a NEW product (no dedupe), so don't retry a call that succeeded.",
-        "Provide options (max 3, e.g. Size, Grind) and one variant per option combination with an INR price and optional compare_at_price for a sale price.",
-        "Variants are always purchasable (inventory policy CONTINUE). image_urls must be public URLs; Shopify fetches them asynchronously.",
-        "Returns the handle (use it for the product page), product id, variant ids with option values and prices, publish status, and the admin URL.",
+        "Creates a real, ACTIVE product in the Shopify store under an existing brand (vendor = brand name, tag brand:<id>) and publishes it to the Headless storefront so its product page and cart work.",
+        "Call once per product, after create_brand and after images exist. Each call creates a NEW product (no dedupe), so don't retry a call that succeeded.",
+        "Provide options (max 3, e.g. Colour + Size for bags and apparel, Size + Grind for coffee, Material for accessories) and one variant per option combination with an INR price and optional compare_at_price for a sale price.",
+        "Variants are always purchasable (inventory policy CONTINUE). image_urls must be public https URLs; Shopify fetches them asynchronously.",
+        "Returns the handle (pass it to build_pdp), product id, variant ids with option values and prices, publish status, pdp_url and the admin URL.",
       ].join(" "),
       inputSchema: createProductInput,
     },
     async (input) => {
-      const brand = resolveBrand(input.brand_id);
+      const brand = await getBrand(env, input.brand_id);
+      if (!brand) throw new Error(`No brand "${input.brand_id}". Create it with create_brand or check list_brands.`);
       validateVariants(input);
 
       const tags = [...new Set([...input.tags, `brand:${brand.id}`])];
@@ -227,7 +224,10 @@ export function registerProductTools(server: McpServer, env: Env) {
         ...(publishError && {
           publish_error: `Product was created but not published: ${publishError}. Don't recreate it.`,
         }),
+        pdp_url: urls.pdp(brand.id, product.handle),
+        shop_url: urls.shop(brand.id),
         admin_url: adminProductUrl(env, product.legacyResourceId),
+        next: "build_pdp with this handle to add the subtitle and content sections.",
         images: product.media.nodes.map((m) => ({ id: m.id, status: m.status })),
         variants: product.variants.nodes.map((v) => ({
           id: v.id,

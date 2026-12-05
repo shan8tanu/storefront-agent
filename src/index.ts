@@ -1,9 +1,21 @@
 import { Hono } from "hono";
 import { createMcpHandler } from "agents/mcp/server";
+import { getBrand, getPdp } from "./brand/store";
 import type { Env } from "./env";
 import { createMcpServer } from "./mcp/server";
+import { cartJsResponse } from "./render/assets";
+import { renderFavicon } from "./render/favicon";
+import { shopifyImage } from "./render/html";
+import { renderNeutralPage, renderNotFound } from "./render/layout";
+import { renderPdp } from "./render/pdp";
+import { renderShop } from "./render/shop";
+import { renderStyleGuide } from "./render/styleguide";
+import { getProductByHandle, productsForBrand } from "./shopify/storefront";
 
 const app = new Hono<{ Bindings: Env }>();
+
+const brandNotFound = () =>
+  renderNeutralPage("Brand not found", "There's no brand at this address. Check the link and try again.");
 
 app.get("/", (c) => {
   const mcpUrl = new URL("/mcp", c.req.url).toString();
@@ -26,8 +38,61 @@ app.get("/", (c) => {
 </html>`);
 });
 
+app.get("/assets/cart.js", (c) => cartJsResponse(c.req.query("v")));
+
+app.get("/b/:brand/favicon.svg", async (c) => {
+  const brand = await getBrand(c.env, c.req.param("brand"));
+  if (!brand) return c.notFound();
+  return c.body(renderFavicon(brand), 200, {
+    "Content-Type": "image/svg+xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600",
+  });
+});
+
+app.get("/b/:brand/style", async (c) => {
+  const brand = await getBrand(c.env, c.req.param("brand"));
+  if (!brand) return c.html(brandNotFound(), 404);
+  return c.html(renderStyleGuide(c.env, brand));
+});
+
+app.get("/b/:brand", async (c) => {
+  const brand = await getBrand(c.env, c.req.param("brand"));
+  if (!brand) return c.html(brandNotFound(), 404);
+  const products = await productsForBrand(c.env, brand.id, 24);
+  return c.html(renderShop(c.env, brand, products));
+});
+
+app.get("/b/:brand/p/:handle", async (c) => {
+  const brandId = c.req.param("brand");
+  const handle = c.req.param("handle");
+  const [brand, product, pdp, siblings] = await Promise.all([
+    getBrand(c.env, brandId),
+    getProductByHandle(c.env, handle),
+    getPdp(c.env, brandId, handle),
+    productsForBrand(c.env, brandId, 9).catch(() => []),
+  ]);
+  if (!brand) return c.html(brandNotFound(), 404);
+
+  const related = siblings.filter((p) => p.handle !== handle);
+  if (!product || !product.tags.includes(`brand:${brand.id}`)) {
+    const more = related.slice(0, 4).map((p) => ({
+      href: `/b/${encodeURIComponent(brand.id)}/p/${encodeURIComponent(p.handle)}`,
+      title: p.title,
+      image: p.featuredImage ? shopifyImage(p.featuredImage.url, 400) : undefined,
+    }));
+    return c.html(renderNotFound(c.env, brand, "That product isn't available. It may have sold out or moved.", more), 404);
+  }
+
+  return c.html(renderPdp({ env: c.env, brand, product, pdp, related, requestedVariant: c.req.query("variant") }));
+});
+
+app.onError((err, c) => {
+  console.error(JSON.stringify({ message: "request failed", path: c.req.path, error: String(err) }));
+  return c.html(renderNeutralPage("Something went wrong", "We couldn't load this page right now. Please try again in a moment."), 502);
+});
+
 app.all("/mcp", (c) => {
-  const handler = createMcpHandler(() => createMcpServer(c.env));
+  const handler = createMcpHandler(() => createMcpServer(c.env, new URL(c.req.url).origin));
   return handler(c.req.raw, c.env, c.executionCtx as ExecutionContext);
 });
 

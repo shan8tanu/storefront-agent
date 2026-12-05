@@ -1,12 +1,16 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import type { Env } from "../env";
+import { registerBrandTools } from "./tools/brand";
+import { registerPageTools } from "./tools/pages";
 import { registerProductTools } from "./tools/products";
+import { urlsFor } from "./urls";
 
-export function createMcpServer(env: Env): McpServer {
+export function createMcpServer(env: Env, origin: string): McpServer {
   const server = new McpServer({
     name: "brandforge",
     version: "0.1.0",
   });
+  const urls = urlsFor(origin || env.PUBLIC_BASE_URL);
 
   server.registerTool(
     "ping",
@@ -20,7 +24,9 @@ export function createMcpServer(env: Env): McpServer {
     }),
   );
 
-  registerProductTools(server, env);
+  registerBrandTools(server, env, urls);
+  registerProductTools(server, env, urls);
+  registerPageTools(server, env, urls);
 
   return server;
 }

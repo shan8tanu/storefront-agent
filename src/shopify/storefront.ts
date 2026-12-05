@@ -80,6 +80,38 @@ const PRODUCT_BY_HANDLE = `
   }
 `;
 
+export interface BrandProductSummary {
+  handle: string;
+  title: string;
+  featuredImage: { url: string; altText: string | null } | null;
+  priceRange: { minVariantPrice: Money };
+  compareAtPriceRange: { maxVariantPrice: Money };
+}
+
+const PRODUCTS_BY_QUERY = `
+  query ProductsByQuery($query: String!, $first: Int!) {
+    products(first: $first, query: $query, sortKey: CREATED_AT, reverse: true) {
+      nodes {
+        handle
+        title
+        featuredImage { url altText }
+        priceRange { minVariantPrice { amount currencyCode } }
+        compareAtPriceRange { maxVariantPrice { amount currencyCode } }
+      }
+    }
+  }
+`;
+
+/** Products tagged brand:<brandId>. Search values must be quoted or Shopify matches nothing. */
+export async function productsForBrand(env: Env, brandId: string, first = 12): Promise<BrandProductSummary[]> {
+  const tag = `brand:${brandId}`.replace(/["\\]/g, "");
+  const data = await storefrontGraphql<{ products: { nodes: BrandProductSummary[] } }>(env, PRODUCTS_BY_QUERY, {
+    query: `tag:"${tag}"`,
+    first,
+  });
+  return data.products.nodes;
+}
+
 /** Returns null when the product doesn't exist or isn't published to this storefront. */
 export async function getProductByHandle(env: Env, handle: string): Promise<StorefrontProduct | null> {
   const data = await storefrontGraphql<{ product: StorefrontProduct | null }>(env, PRODUCT_BY_HANDLE, { handle });

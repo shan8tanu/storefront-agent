@@ -11,6 +11,15 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	// Browser script imported as a string and served at /assets/cart.js.
+	// Globs match the import specifier ("./cart.js"), not the resolved path.
+	"rules": [
+		{
+			"type": "Text",
+			"globs": ["**/cart.js"],
+			"fallthrough": true
+		}
+	],
 	"observability": {
 		"enabled": true,
 		"traces": {

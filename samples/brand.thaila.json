@@ -1,0 +1,62 @@
+{
+  "slug": "thaila",
+  "name": "Thaila",
+  "tagline": "Quiet bags for loud schedules.",
+  "category": "handbags and slings for college students",
+  "market": "India",
+  "story": "Thaila is designed for the walk between lectures, the metro ride home and the library session that runs late.\n\nEach piece is cut from vegetable-tanned leather and lined with handloom cotton. We keep the shapes simple, the pockets honest and the prices within a student budget.\n\nNo logos shouting from the flap. Just a well-made bag that gets better with every semester.",
+  "voice": {
+    "adjectives": ["calm", "considered", "understated", "warm"],
+    "do": [
+      "Write in short, unhurried sentences",
+      "Describe materials and measurements precisely",
+      "Speak to students as capable adults"
+    ],
+    "dont": [
+      "No exclamation marks",
+      "No trend words like 'it-bag' or 'must-have'",
+      "Don't use slang"
+    ],
+    "sampleLines": [
+      "Made for the long walk between lectures.",
+      "A bag that keeps its shape, and your secrets.",
+      "Leather that softens with every semester."
+    ]
+  },
+  "palette": {
+    "bg": "#F3EFE8",
+    "surface": "#FBF9F5",
+    "text": "#2E2A25",
+    "muted": "#6B645A",
+    "primary": "#4F5D4C",
+    "onPrimary": "#FBF9F5",
+    "accent": "#D9C9AE",
+    "border": "#D6CFC3",
+    "sale": "#8A3B2A"
+  },
+  "typography": {
+    "display": { "family": "Fraunces", "weight": 400, "case": "normal", "tracking": -0.01 },
+    "body": { "family": "Inter", "weight": 400 },
+    "scale": "editorial"
+  },
+  "shape": { "radius": "none", "buttonStyle": "outline", "borderWeight": 1 },
+  "logo": { "wordmark": "Thaila", "monogram": "T" },
+  "imagery": {
+    "style": "soft natural window light, muted tones, editorial still life with generous negative space",
+    "background": "warm stone plaster wall or undyed linen",
+    "props": ["notebooks", "brass keys", "folded campus map"],
+    "avoid": ["flash", "neon colours", "busy patterns", "faces"]
+  },
+  "trustPoints": [
+    { "icon": "hand", "label": "Stitched by hand" },
+    { "icon": "leaf", "label": "Vegetable-tanned leather" },
+    { "icon": "box", "label": "Plastic-free packaging" },
+    { "icon": "shield", "label": "Secure Shopify checkout" }
+  ],
+  "references": [
+    {
+      "url": "https://www.cuyana.com",
+      "takeaways": ["Editorial serif headings with lots of white space", "Materials explained in plain numbers"]
+    }
+  ]
+}

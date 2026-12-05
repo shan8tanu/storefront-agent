@@ -1,0 +1,24 @@
+{
+  "brand_id": "thaila",
+  "title": "Campus Sling",
+  "description_html": "<p>A structured sling in vegetable-tanned leather, sized for the things a college day actually needs.</p><ul><li>Mini holds a phone, wallet, keys and charger</li><li>Everyday adds a 13-inch laptop or two notebooks</li><li>Adjustable strap, magnetic flap, two inner pockets</li></ul>",
+  "product_type": "Sling Bag",
+  "tags": ["bag", "sling", "leather", "college"],
+  "options": [
+    { "name": "Colour", "values": ["Tan", "Espresso", "Olive"] },
+    { "name": "Size", "values": ["Mini", "Everyday"] }
+  ],
+  "variants": [
+    { "option_values": { "Colour": "Tan", "Size": "Mini" }, "price": 1899, "compare_at_price": 2299, "sku": "TH-CS-TAN-MINI" },
+    { "option_values": { "Colour": "Tan", "Size": "Everyday" }, "price": 2499, "compare_at_price": 2999, "sku": "TH-CS-TAN-EVD" },
+    { "option_values": { "Colour": "Espresso", "Size": "Mini" }, "price": 1899, "compare_at_price": 2299, "sku": "TH-CS-ESP-MINI" },
+    { "option_values": { "Colour": "Espresso", "Size": "Everyday" }, "price": 2499, "compare_at_price": 2999, "sku": "TH-CS-ESP-EVD" },
+    { "option_values": { "Colour": "Olive", "Size": "Mini" }, "price": 1899, "compare_at_price": 2299, "sku": "TH-CS-OLV-MINI" },
+    { "option_values": { "Colour": "Olive", "Size": "Everyday" }, "price": 2499, "compare_at_price": 2999, "sku": "TH-CS-OLV-EVD" }
+  ],
+  "image_urls": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Brown_Leather_Monogrammed_Shoulder_Bag_-_DPLA_-_e0d6a26988b7176b0f04e74c2aeada7b_%28page_8%29.jpg/1280px-Brown_Leather_Monogrammed_Shoulder_Bag_-_DPLA_-_e0d6a26988b7176b0f04e74c2aeada7b_%28page_8%29.jpg",
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Brown_Leather_Monogrammed_Shoulder_Bag_-_DPLA_-_e0d6a26988b7176b0f04e74c2aeada7b_%28page_16%29.jpg/1280px-Brown_Leather_Monogrammed_Shoulder_Bag_-_DPLA_-_e0d6a26988b7176b0f04e74c2aeada7b_%28page_16%29.jpg",
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Brown_Leather_Monogrammed_Shoulder_Bag_-_DPLA_-_e0d6a26988b7176b0f04e74c2aeada7b_%28page_7%29.jpg/1280px-Brown_Leather_Monogrammed_Shoulder_Bag_-_DPLA_-_e0d6a26988b7176b0f04e74c2aeada7b_%28page_7%29.jpg"
+  ]
+}

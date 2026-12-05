@@ -1,0 +1,30 @@
+{
+  "brand_id": "oonu",
+  "title": "Dhauladhar Crewneck",
+  "description_html": "<p>A relaxed crewneck hand-knitted in Kullu from local wool blended with merino. Dense enough for mountain evenings, soft enough to wear all day.</p><ul><li>70% Himachali wool, 30% merino</li><li>Relaxed fit with dropped shoulders</li><li>Signed by the knitter who made it</li></ul>",
+  "product_type": "Sweater",
+  "tags": ["sweater", "wool", "hand-knitted", "himachal"],
+  "options": [
+    { "name": "Colour", "values": ["Oatmeal", "Rust", "Pine"] },
+    { "name": "Size", "values": ["S", "M", "L", "XL"] }
+  ],
+  "variants": [
+    { "option_values": { "Colour": "Oatmeal", "Size": "S" }, "price": 3499, "compare_at_price": 3999, "sku": "OO-DC-OAT-S" },
+    { "option_values": { "Colour": "Oatmeal", "Size": "M" }, "price": 3499, "compare_at_price": 3999, "sku": "OO-DC-OAT-M" },
+    { "option_values": { "Colour": "Oatmeal", "Size": "L" }, "price": 3499, "compare_at_price": 3999, "sku": "OO-DC-OAT-L" },
+    { "option_values": { "Colour": "Oatmeal", "Size": "XL" }, "price": 3699, "compare_at_price": 4199, "sku": "OO-DC-OAT-XL" },
+    { "option_values": { "Colour": "Rust", "Size": "S" }, "price": 3499, "compare_at_price": 3999, "sku": "OO-DC-RST-S" },
+    { "option_values": { "Colour": "Rust", "Size": "M" }, "price": 3499, "compare_at_price": 3999, "sku": "OO-DC-RST-M" },
+    { "option_values": { "Colour": "Rust", "Size": "L" }, "price": 3499, "compare_at_price": 3999, "sku": "OO-DC-RST-L" },
+    { "option_values": { "Colour": "Rust", "Size": "XL" }, "price": 3699, "compare_at_price": 4199, "sku": "OO-DC-RST-XL" },
+    { "option_values": { "Colour": "Pine", "Size": "S" }, "price": 3499, "compare_at_price": 3999, "sku": "OO-DC-PIN-S" },
+    { "option_values": { "Colour": "Pine", "Size": "M" }, "price": 3499, "compare_at_price": 3999, "sku": "OO-DC-PIN-M" },
+    { "option_values": { "Colour": "Pine", "Size": "L" }, "price": 3499, "compare_at_price": 3999, "sku": "OO-DC-PIN-L" },
+    { "option_values": { "Colour": "Pine", "Size": "XL" }, "price": 3699, "compare_at_price": 4199, "sku": "OO-DC-PIN-XL" }
+  ],
+  "image_urls": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Swiss_Army_Wool_Sweater_%2815695462777%29.jpg/1280px-Swiss_Army_Wool_Sweater_%2815695462777%29.jpg",
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Red_wool_texture-2.jpg/1280px-Red_wool_texture-2.jpg",
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Green_wool_texture.jpg/1280px-Green_wool_texture.jpg"
+  ]
+}

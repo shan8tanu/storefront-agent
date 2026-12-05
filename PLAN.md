@@ -145,45 +145,77 @@ brandforge/
 
 ## 5. Data model (`src/brand/schema.ts`)
 
+The engine is category-agnostic: nothing in the schema, renderer or tools assumes coffee. The samples cover coffee (Kaapi Club), bags (Thaila) and knitwear (Oonu); see `samples/`.
+
 ```ts
 Brand {
-  id: string                 // slug, e.g. "ember-coffee"
-  name, tagline, category, market   // market e.g. "India"
-  story: string              // 2–3 paragraphs
-  voice: { adjectives: string[]; do: string[]; dont: string[]; sampleLines: string[] }
-  palette: { bg, surface, text, muted, primary, onPrimary, accent, border, sale }  // hex
+  id: string                 // slug, e.g. "kaapi-club"; create_brand takes an optional preferred slug, suffixed if taken
+  name, tagline, category, market   // market defaults to "India"
+  story: string              // 2–3 paragraphs, plain text, blank line between paragraphs
+  voice: { adjectives: string[2-6]; do: string[1-6]; dont: string[1-6]; sampleLines: string[1-6] }
+  palette: { bg, surface, text, muted, primary, onPrimary, accent, border, sale }  // hex (#RGB or #RRGGBB)
+                             // enforced: text/bg and onPrimary/primary contrast >= 4.5:1, error names the pair to fix
   typography: {
-    display: { family: string; googleFont: string; weight: number; case: "upper"|"normal"; tracking: number }
-    body:    { family: string; googleFont: string; weight: number }
-    scale: "compact" | "normal" | "editorial"
-  }
+    display: { family: string; googleFont?: string; weight: number = 400; case: "upper"|"normal" = "normal"; tracking: number = 0 }
+    body:    { family: string; googleFont?: string; weight: number = 400 }   // must ship 400, 500, 700
+    scale: "compact" | "normal" | "editorial" = "normal"
+  }                          // family = plain Google Fonts name (letters, digits, spaces); googleFont only if it differs
   shape: { radius: "none"|"sm"|"md"|"lg"|"pill"; buttonStyle: "solid"|"outline"; borderWeight: 1|2 }
-  logo: { wordmark: string; svg?: string }       // Claude may write a simple SVG wordmark
+  logo: { wordmark: string; svg?: string; monogram?: string }   // svg is allowlist-sanitised on save and render;
+                             // monogram = 1–2 chars for /b/:id/favicon.svg (defaults to initials)
   imagery: { style: string; background: string; props: string[]; avoid: string[] }  // appended to every image prompt
-  announcement?: string                          // top bar text
+  announcement?: string      // top bar text; must be true
+  trustPoints: { icon?: string; label: string }[]   // max 4, shown under the buy buttons; must be true
   references: { url: string; takeaways: string[] }[]
-  createdAt: string
+  createdAt, updatedAt: string
 }
 
 PdpConfig {
   brandId, productHandle
-  sections: Section[]        // order = page order, below the buy box
+  subtitle?: string          // line under the product title, e.g. "Medium roast · Single estate"
+                             // (falls back to the product's tags when unset)
+  sections: Section[]        // max 12; order = page order, below the buy box
+  updatedAt: string
 }
 
-Section =
-  | { type: "benefits";      items: { icon: string; label: string }[] }          // icon = simple emoji or named SVG
-  | { type: "feature_split"; heading; body; image; imageSide: "left"|"right" }
-  | { type: "notes";         heading; items: { label; value }[]; scale?: { label; value: 1-5 }[] }  // e.g. tasting notes, roast level
-  | { type: "how_to";        heading; steps: { title; body }[] }
-  | { type: "comparison";    heading; columns: string[]; rows: { label; values: (string|boolean)[] }[] }
-  | { type: "story";         heading; body; image? }
-  | { type: "gallery_strip"; images: string[] }
-  | { type: "faq";           items: { q; a }[] }
-  | { type: "reviews" }                       // see honesty note below
-  | { type: "related" }                       // other products by same vendor
+Section =                                     // all text is plain; images are any https URL
+  | { type: "benefits";      heading?; items: { icon; label }[2-6] }      // icon = named SVG (leaf, truck, shield, heart, star,
+                                                                         // sparkle, drop, sun, recycle, hand, box, clock, check,
+                                                                         // flame, bean, ruler, feather, mountain, needle, layers) or an emoji
+  | { type: "feature_split"; heading; body; image; imageAlt?; imageSide: "left"|"right" = "left" }
+  | { type: "notes";         heading; items: { label; value }[1-10]; scale?: { label; value: 1-5 }[0-6] }
+  | { type: "how_to";        heading; steps: { title; body }[2-8] }
+  | { type: "comparison";    heading; columns: string[2-4]; rows: { label; values: (string|boolean)[] }[2-10] }
+                                              // first column = this brand (highlighted); values.length must equal columns.length;
+                                              // true/false render as check/cross icons with visually hidden "Yes"/"No"
+  | { type: "story";         heading; body; image?; imageAlt? }
+  | { type: "gallery_strip"; heading?; images: string[3-8] }
+  | { type: "faq";           heading?; items: { q; a }[2-10] }             // native <details>/<summary>
+  | { type: "reviews";       heading? }       // designed empty state only: no stars, counts or quotes
+  | { type: "related";       heading? }       // other products tagged brand:<id>; hidden when there are none
 ```
 
-KV keys: `brand:<id>`, `pdp:<brandId>:<handle>`, `shopify:admin_token`.
+**How sections map across categories**
+
+| Section | Coffee | Bags | Knitwear / apparel | Skincare / snacks (same idea) |
+|---|---|---|---|---|
+| `notes` (+ `scale`) | Tasting notes, origin, process; roast / body / acidity meters | Materials, dimensions, strap length, weight | Yarn, knit, weight, fit, length; warmth / softness / stretch meters | Ingredients, pack size; intensity meters |
+| `how_to` | Brew guide | Care instructions | Care instructions, styling tips | Routine / how to use, recipes |
+| `comparison` | Us vs instant coffee vs café | Us vs fast-fashion bag | Us vs mall sweater | Us vs the usual alternative |
+| `feature_split` | Brew method callout | Design detail (closure, pockets) | Construction detail | Hero ingredient |
+| `story` | Estate / roaster story | Workshop story | Makers and origin | Founder story |
+| `benefits` | Roast, origin, brew methods | Pockets, strap, closure | Warmth, fibre, mendability | Key claims (must be true) |
+| `gallery_strip` | Lifestyle and texture shots | Detail shots | Close-ups of the knit | Texture and lifestyle |
+| `faq`, `reviews`, `related` | Same everywhere | | | |
+
+KV keys: `brand:<id>`, `brands:index` (array of `{ id, name, category, createdAt }` for list_brands), `pdp:<brandId>:<handle>`, `shopify:admin_token`, `shopify:publication_id` (only when `SHOPIFY_PUBLICATION_ID` is unset).
+
+**Theming** (`src/render/theme.ts`): every brand field that affects looks becomes a CSS custom property; pages and sections use only those.
+`palette.*` → `--bg`, `--surface`, `--text`, `--muted`, `--primary`, `--on-primary`, `--accent`, `--border`, `--sale`.
+`typography` → `--font-display`, `--font-body`, `--display-weight`, `--display-case`, `--display-tracking`, `--display-leading`, `--scale` (compact 0.92 / normal 1 / editorial 1.14 on headings).
+`shape.radius` → `--radius-btn`, `--radius-card`, `--radius-img`. `shape.borderWeight` → `--border-w`, `--btn-border-w`.
+`shape.buttonStyle` → `--btn-bg/fg/border/shadow` (solid = filled primary CTA, chunky offset shadow when radius is pill; outline = bordered CTA, and the secondary action becomes an underlined text button).
+One Google Fonts stylesheet per family, so one bad family can't break the other; create/update_brand warn if Google rejects a family or weight.
 
 ---
 

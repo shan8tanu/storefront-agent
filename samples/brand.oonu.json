@@ -1,0 +1,62 @@
+{
+  "slug": "oonu",
+  "name": "Oonu",
+  "tagline": "Hand-knitted warmth from the Himachal hills.",
+  "category": "wool knitwear",
+  "market": "India",
+  "story": "Oonu began with a single sweater knitted by a grandmother in Kullu, worn for twenty winters and still going.\n\nWe work with women knitters across Kullu and Mandi who knit local wool blended with soft merino. Every sweater carries the name of the person who made it.\n\nSlow to make, made to last, and warm in the way only real wool is.",
+  "voice": {
+    "adjectives": ["warm", "earthy", "unhurried", "kind"],
+    "do": [
+      "Tell the maker's story with respect",
+      "Use sensory words: soft, dense, cosy",
+      "Mention care so things last longer"
+    ],
+    "dont": [
+      "Don't call it 'ethnic' or 'exotic'",
+      "Don't oversell softness; wool is honest",
+      "No fast-fashion urgency"
+    ],
+    "sampleLines": [
+      "Knitted slowly, worn for years.",
+      "Mountain wool, made gentle.",
+      "Your warmest winter starts in Kullu."
+    ]
+  },
+  "palette": {
+    "bg": "#F4ECE1",
+    "surface": "#FFF9F1",
+    "text": "#3A2A1F",
+    "muted": "#75614F",
+    "primary": "#9C4428",
+    "onPrimary": "#FFF9F1",
+    "accent": "#E0B25A",
+    "border": "#E2D2BE",
+    "sale": "#8E2F1F"
+  },
+  "typography": {
+    "display": { "family": "Young Serif", "weight": 400, "case": "normal", "tracking": 0 },
+    "body": { "family": "Nunito Sans", "weight": 400 },
+    "scale": "normal"
+  },
+  "shape": { "radius": "lg", "buttonStyle": "solid", "borderWeight": 1 },
+  "logo": { "wordmark": "Oonu", "monogram": "O" },
+  "imagery": {
+    "style": "warm golden-hour light, textured close-ups, lived-in and natural",
+    "background": "weathered deodar wood or mountain stone",
+    "props": ["pine cones", "kahwa cup", "hand-spun yarn"],
+    "avoid": ["studio white backdrops", "synthetic shine", "snow-globe kitsch"]
+  },
+  "announcement": "Every sweater is signed by its knitter",
+  "trustPoints": [
+    { "icon": "needle", "label": "Hand-knitted in Kullu" },
+    { "icon": "feather", "label": "Local wool + merino" },
+    { "icon": "shield", "label": "Secure Shopify checkout" }
+  ],
+  "references": [
+    {
+      "url": "https://www.nicobar.com",
+      "takeaways": ["Maker stories told calmly, close to the product", "Earthy palette, generous photography"]
+    }
+  ]
+}
