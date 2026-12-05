@@ -10,6 +10,8 @@ Landing page, with the connector URL, the sample brands and example prompts: htt
 - **Brand system.** Palette (contrast checked), Google Fonts, shape, voice, imagery rules and an SVG logo. Every page restyles from it, and each brand gets a style guide.
 - **Decision trail.** Each brand can store its rationale: what the research found, the gap, the names considered and why one won. The style guide shows it near the top under "Why this brand", next to the brands that were looked at.
 - **Images with a self-check.** `generate_image` returns a 512px preview with the result, so Claude looks at each packshot. If the label text is wrong or doesn't match the wordmark, the playbook has it regenerate once with a more specific description. The other shots for a product are requested in parallel.
+- **Page review.** `review_page` opens the finished product page in a real browser (Cloudflare Browser Run) at desktop and mobile widths. It returns up to 3 screenshots plus checks: console errors, failed requests, broken images, horizontal overflow at 375px, low-contrast palette pairs and copy warnings. The playbook has Claude review both widths after building the page and fix what it finds, at most 2 rounds.
+- **Logo on the packaging.** `generate_image` can attach the brand's own logo (rendered from its SVG to a PNG and cached) as a reference image, so packshot labels carry the real logo instead of an invented one.
 - **Copy lint.** Every tool that writes copy returns `copy_warnings` for em dashes, exclamation marks and a list of overused phrases ("elevate", "curated", "not just", "hits different" and others), with where each one is. Claude fixes them with the update tools before finishing.
 - **Real Shopify products and checkout.** Products, variants and images are created through the Admin API. The page reads them live, the cart uses the Storefront API, and checkout is Shopify's.
 - **Two modes.** Autopilot or guided, described below.
@@ -101,7 +103,7 @@ The reviewer only prompts in Claude. Storefront Agent does not contain a second 
 | `create_brand` | Saves identity, palette, type, voice, imagery rules and logo. |
 | `update_brand` | Edits a brand in place. Nested objects merge. |
 | `get_brand` | Returns the saved brand plus style guide and shop URLs. |
-| `generate_image` | Generates one on-brand image, returns its public URL and a 512px preview Claude can look at. |
+| `generate_image` | Generates one on-brand image, returns its public URL and a 512px preview Claude can look at. `use_logo_reference` puts the real logo on packaging. |
 | `list_images` | Lists images already generated for a brand, so they can be reused. |
 | `create_product` | Creates an ACTIVE Shopify product and publishes it to the Headless channel. |
 | `get_product` | Reads the product the storefront can see, including variant ids and prices. |
@@ -109,6 +111,7 @@ The reviewer only prompts in Claude. Storefront Agent does not contain a second 
 | `set_variant_images` | Attaches one image per option value (usually Colour), so the gallery follows the chip. |
 | `build_pdp` | Sets the subtitle and the 5 to 7 sections under the buy box. |
 | `update_pdp` | Edits that layout with insert, remove, move or edit. |
+| `review_page` | Opens the live product page in a real browser (desktop or mobile) and returns screenshots plus checks. Read-only. |
 | `update_product` | Rewrites a product's title, description or type in Shopify, e.g. to fix copy warnings. |
 
 ## How Shopify is used
@@ -128,7 +131,8 @@ A brand is a vendor plus a `brand:<id>` tag on one development store. Stores can
 - **Stored XSS.** Product descriptions pass through an allowlist sanitiser (p, br, lists, strong/em/b/i, h3/h4, and links with an https href only) in `create_product` and again when the page renders, since a description can also be edited in Shopify admin. Every URL a brand stores (references, images) must be https, so `javascript:` and `data:` links are rejected. Logos go through an SVG allowlist.
 - **Showcase brands are read-only.** Kaapi Club, Thaila, Oonu and Aanch carry `locked: true`. Every tool that changes a brand, its pages, products or images refuses them, so a stranger with the link can't deface the demo. The flag is toggled with `node scripts/lock-brands.mjs`, never through MCP.
 - **Tests.** `npm test` (vitest) covers the sanitisers, schema rules, research host blocking and money helpers. `npm run deploy` runs it first.
-- **Cost.** Image generation is capped at 40 images per brand per day and 150 per day across brands. One brand is about 8–12 images.
+- **Cost.** Image generation is capped at 40 images per brand per day and 150 per day across brands. `review_page` is capped at 60 per day; each review uses about 6 to 9 seconds of Browser Run time, and Workers Paid includes 10 browser hours a month.
+- **Browser sessions are allowlisted.** `review_page` runs Browser Run with guardrails: the browser may only load this server, cdn.shopify.com, the store domain and Google Fonts. Anything else is blocked and reported. One brand is about 8–12 images.
 - **No invented proof.** Reviews render an empty state. The playbook forbids invented reviews, ratings, stock counts and certifications, and it forbids repeating the trust points inside the benefits section.
 
 ## Known limitations

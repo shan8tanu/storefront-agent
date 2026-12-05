@@ -49,6 +49,11 @@
 		"binding": "IMAGE_TRANSFORMS",
 		"remote": true
 	},
+	// Browser Run (formerly Browser Rendering): review_page screenshots and checks, logo PNG renders.
+	"browser": {
+		"binding": "BROWSER",
+		"remote": true
+	},
 	// Always remote, even in `wrangler dev` (needs `wrangler login`).
 	"ai": {
 		"binding": "AI",

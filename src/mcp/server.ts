@@ -6,6 +6,7 @@ import { registerPageTools } from "./tools/pages";
 import { registerProductTools } from "./tools/products";
 import { registerPlaybook, SERVER_INSTRUCTIONS } from "./playbook";
 import { registerResearchTools } from "./tools/research";
+import { registerReviewTools } from "./tools/review";
 import { urlsFor } from "./urls";
 
 export function createMcpServer(env: Env, origin: string): McpServer {
@@ -35,6 +36,7 @@ export function createMcpServer(env: Env, origin: string): McpServer {
   registerProductTools(server, env, urls);
   registerPageTools(server, env, urls);
   registerImageTools(server, env, urls, base);
+  registerReviewTools(server, env, urls);
 
   return server;
 }

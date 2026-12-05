@@ -4,6 +4,7 @@ import { httpsUrl, slug } from "../../brand/schema";
 import { getBrand, getEditableBrand } from "../../brand/store";
 import type { Env } from "../../env";
 import { buildPrompt, IMAGE_KINDS } from "../../images/prompts";
+import { logoReferenceUrl } from "../../images/logo";
 import { ASPECTS, imageProvider } from "../../images/provider";
 import {
   checkQuota,
@@ -38,6 +39,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
         "Write `subject` as a concrete physical description, e.g. 'a matte kraft-paper coffee pouch', 'a tan vegetable-tanned leather sling bag with a brass buckle', 'a rust hand-knitted wool crewneck sweater'.",
         "For product consistency, generate the packshot first, then pass its image_url in reference_image_urls for lifestyle/detail/flatlay shots.",
         "label_text: the brand name, only when the product has packaging. It is printed once, small, on the main label only. Omit it and the image has no text.",
+        "use_logo_reference: for packshots of packaged products, set true to attach the brand's real logo (rendered from its SVG or wordmark) as a reference, so the label matches the logo. It takes one of the 4 reference slots.",
         "The result includes a 512px preview of the image as image content: look at it. For a packshot with a label, check the text is spelled right and matches the brand's wordmark; if not, regenerate once with a subject that describes the wordmark (font style, case, colour, logo mark).",
         `Each call takes roughly 5-20 s. Limits: ${LIMIT_PER_BRAND_PER_DAY} images per brand and ${LIMIT_TOTAL_PER_DAY} total per UTC day; reuse images (list_images) where you can.`,
       ].join(" "),
@@ -59,19 +61,35 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
           .array(z.string().url())
           .max(4)
           .optional()
-          .describe("Up to 4 images to stay consistent with: this server's /img/ URLs or cdn.shopify.com URLs"),
+          .describe("Up to 4 images to stay consistent with: this server's /img/ URLs or cdn.shopify.com URLs (3 when use_logo_reference is on)"),
+        use_logo_reference: z
+          .boolean()
+          .default(false)
+          .describe("Packshots of packaged products: attach the brand's own logo as a reference so the label shows the real logo instead of an invented one."),
       }),
     },
-    async ({ brand_id, subject, kind, aspect, label_text, reference_image_urls }) => {
+    async ({ brand_id, subject, kind, aspect, label_text, reference_image_urls, use_logo_reference }) => {
       const brand = await getEditableBrand(env, brand_id);
+      if (use_logo_reference && (reference_image_urls?.length ?? 0) > 3) {
+        throw new Error("With use_logo_reference, pass at most 3 reference_image_urls (the logo takes the 4th slot).");
+      }
       const usage = await checkQuota(env, brand_id);
       const refs = await Promise.all((reference_image_urls ?? []).map((u) => loadReference(env, u, ownHosts)));
-      const prompt = buildPrompt({ brand, subject, kind, labelText: label_text, hasReferences: refs.length > 0 });
+      const logoUrl = use_logo_reference ? await logoReferenceUrl(env, brand) : undefined;
+      const logoRef = logoUrl ? await loadReference(env, logoUrl, ownHosts) : undefined;
+      const prompt = buildPrompt({
+        brand,
+        subject,
+        kind,
+        labelText: label_text,
+        hasReferences: refs.length > 0,
+        hasLogoReference: !!logoRef,
+      });
       const provider = imageProvider(env);
       const { width, height } = ASPECTS[aspect];
 
       const started = Date.now();
-      const img = await provider.generate({ prompt, width, height, referenceImages: refs }).catch((err: unknown) => {
+      const img = await provider.generate({ prompt, width, height, referenceImages: logoRef ? [...refs, logoRef] : refs }).catch((err: unknown) => {
         const message = err instanceof Error ? err.message : String(err);
         if (/3030|flagged/i.test(message)) {
           throw new Error(
@@ -96,6 +114,7 @@ export function registerImageTools(server: McpServer, env: Env, urls: Urls, orig
       const result = json({
         image_url: saved.url,
         prompt_used: prompt,
+        ...(logoUrl && { logo_reference_url: logoUrl }),
         kind,
         aspect,
         width,

@@ -26,22 +26,27 @@ export interface PromptInput {
   subject: string;
   kind: ImageKind;
   labelText?: string;
+  /** Product reference images were passed (reference_image_urls). */
   hasReferences: boolean;
+  /** The brand's logo PNG is attached as the last reference image (generate_image use_logo_reference). */
+  hasLogoReference?: boolean;
 }
 
-export function buildPrompt({ brand, subject, kind, labelText, hasReferences }: PromptInput): string {
+export function buildPrompt({ brand, subject, kind, labelText, hasReferences, hasLogoReference }: PromptInput): string {
   const { style, background, props, avoid } = brand.imagery;
   const parts = [
     hasReferences
-      ? "Keep the product from the reference image: same shape, construction and materials. Change the colour only when the subject asks for a different one."
+      ? `Keep the product from the ${hasLogoReference ? "first reference image" : "reference image"}: same shape, construction and materials. Change the colour only when the subject asks for a different one.`
       : "",
     KIND_TEMPLATES[kind](subject.trim().replace(/\.$/, ""), brand),
     `Style: ${style}.`,
     kind === "texture" ? "" : `Background and setting: ${background}.`,
     props.length && kind !== "packshot" ? `Props: ${props.join(", ")}.` : "",
-    labelText
-      ? `The text "${labelText}" appears exactly once, small, on the main label only. No other text, letters or numbers anywhere in the image.`
-      : "No text, no logos, no watermarks anywhere in the image.",
+    hasLogoReference
+      ? `The ${hasReferences ? "last reference image" : "reference image"} is the brand's logo${labelText ? ` ("${labelText}")` : ""}. Print exactly that logo, with the same letterforms, mark and colours, once and small on the main label. No other text, letters or numbers anywhere in the image.`
+      : labelText
+        ? `The text "${labelText}" appears exactly once, small, on the main label only. No other text, letters or numbers anywhere in the image.`
+        : "No text, no logos, no watermarks anywhere in the image.",
     "No close-up faces of real people. No third-party brand logos.",
     avoid.length ? `Avoid: ${avoid.join(", ")}.` : "",
   ];

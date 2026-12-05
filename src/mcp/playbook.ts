@@ -83,7 +83,7 @@ const STEPS: Step[] = [
       "G4. Before any image or create_product call, show the products, options and prices in a short table (product, options, price in INR). Ask to approve or edit. Stop and wait.",
   },
   {
-    text: `6. Images, about 10 per brand. For each product, generate the packshot first. Set label_text to the brand name only when the product has packaging; it is printed once, small, on the main label only.
+    text: `6. Images, about 10 per brand. For each product, generate the packshot first. Set label_text to the brand name only when the product has packaging; it is printed once, small, on the main label only. For a packaged product also set use_logo_reference: true on the packshot, so the label carries the brand's real logo.
    Check it: generate_image returns a preview of the image. Look at every packshot. If the label text is wrong or misspelled, or doesn't match the brand's wordmark, regenerate once with a more specific subject that describes the wordmark (font style, case, colour, logo mark).
    Once the packshot is right, request the lifestyle shot, 2 detail shots and 1 flatlay in parallel, all in a single turn, each passing the packshot as reference_image_urls and each in a different setting or background.
    If the product has a Colour option, generate one packshot per colour (reference the first) and attach them with set_variant_images. Reuse images via list_images for page sections. Generate an extra image only for a feature_split or a story.`,
@@ -102,7 +102,8 @@ const STEPS: Step[] = [
    - story: the maker or the origin
    - benefits: true claims, and not a repeat of the trust points
    - gallery_strip, faq and related where they earn a place
-   The reviews section is an empty state. Do not invent reviews, ratings, stock counts or certifications.`,
+   The reviews section is an empty state. Do not invent reviews, ratings, stock counts or certifications.
+   Then review it: call review_page with viewport desktop and with viewport mobile. Read the summary and look at the screenshots. Fix what is wrong with update_pdp, update_brand, update_product or set_product_images, then review again. Stop after 2 rounds of fixes, and mention anything still open when you finish.`,
     autopilot: "Choose the sections yourself.",
     guided: "G6. Before build_pdp, list the planned sections, one line each, and ask what to add or drop. Stop and wait.",
   },

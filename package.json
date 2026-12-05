@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@cloudflare/puppeteer": "^2.0.1",
     "@modelcontextprotocol/server": "2.4.0",
     "agents": "0.35.0",
     "hono": "^4.13.23",

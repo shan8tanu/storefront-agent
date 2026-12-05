@@ -3,6 +3,7 @@ export interface Env {
   IMAGES: R2Bucket;
   AI: Ai;
   IMAGE_TRANSFORMS: ImagesBinding;
+  BROWSER: BrowserRun;
 
   SHOPIFY_STORE_DOMAIN: string;
   SHOPIFY_CLIENT_ID: string;

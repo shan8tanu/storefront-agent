@@ -110,17 +110,19 @@ describe("image prompts", () => {
 describe("templates", () => {
   it("contain no em dashes outside comments", async () => {
     const { readdirSync, readFileSync } = await import("node:fs");
-    const dir = new URL("../src/render/", import.meta.url);
+    const { dirname, join } = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "render");
     const files = [
-      ...readdirSync(dir).filter((f) => /\.(ts|js)$/.test(f)).map((f) => new URL(f, dir)),
-      ...readdirSync(new URL("sections/", dir)).map((f) => new URL(`sections/${f}`, dir)),
+      ...readdirSync(dir).filter((f: string) => /\.(ts|js)$/.test(f)).map((f: string) => join(dir, f)),
+      ...readdirSync(join(dir, "sections")).map((f: string) => join(dir, "sections", f)),
     ];
     for (const file of files) {
       const code = readFileSync(file, "utf8")
         .split("\n")
-        .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+        .filter((l: string) => !/^\s*(\/\/|\*|\/\*)/.test(l))
         .join("\n");
-      expect(code, file.pathname).not.toMatch(/—|&mdash;|&#8212;/);
+      expect(code, file).not.toMatch(/—|&mdash;|&#8212;/);
     }
   });
 });
