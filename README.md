@@ -90,6 +90,9 @@ A brand is a vendor plus a `brand:<id>` tag on one development store. Stores can
 
 - **SSRF.** `research_brands` accepts https URLs only, rejects localhost, private hosts and raw IPs, caps redirects, and caps how much HTML and CSS it will read. Image references are limited to this server's own `/img/` URLs and `cdn.shopify.com`.
 - **Untrusted research.** Fetched pages are data. The playbook tells Claude to use patterns (palette, type, price band, tone) and to write original names, logos and copy.
+- **Stored XSS.** Product descriptions pass through an allowlist sanitiser (p, br, lists, strong/em/b/i, h3/h4, and links with an https href only) in `create_product` and again when the page renders, since a description can also be edited in Shopify admin. Every URL a brand stores (references, images) must be https, so `javascript:` and `data:` links are rejected. Logos go through an SVG allowlist.
+- **Showcase brands are read-only.** Kaapi Club, Thaila and Oonu carry `locked: true`. Every tool that changes a brand, its pages, products or images refuses them, so a stranger with the link can't deface the demo. The flag is toggled with `node scripts/lock-brands.mjs`, never through MCP.
+- **Tests.** `npm test` (vitest) covers the sanitisers, schema rules, research host blocking and money helpers. `npm run deploy` runs it first.
 - **Cost.** Image generation is capped at 40 images per brand per day and 150 per day across brands. One brand is about 8–12 images.
 - **No invented proof.** Reviews render an empty state. The playbook forbids invented reviews, ratings, stock counts and certifications, and it forbids repeating the trust points inside the benefits section.
 
@@ -98,6 +101,7 @@ A brand is a vendor plus a `brand:<id>` tag on one development store. Stores can
 - After a successful test order, Shopify's **Continue shopping** link goes to the password-protected Online Store. Dev stores cannot turn that password off. Checkout itself is reachable; the page after the order is not. Our product pages live on workers.dev and are unaffected.
 - **One store.** Every brand is a vendor on `msc-test-sj.myshopify.com`.
 - **The MCP endpoint is authless.** Anyone with the link can call the tools. That matches the brief and is acceptable only because the store is a dev store with a test gateway.
+- **KV read-modify-write races.** `brands:index` and the image quota counters are read, changed and written back. Two `create_brand` calls at the same moment can drop one index entry (the brand itself is still saved and reachable), and the quota can overshoot by a call or two. Fine for a demo; a Durable Object per counter is the real fix.
 - **Images are AI-generated** (Workers AI FLUX.2 klein 9B). They are illustrations of the product, not photographs of a real item. fal.ai FLUX.2 pro is an optional upgrade behind `IMAGE_PROVIDER=fal`.
 
 ## Next
