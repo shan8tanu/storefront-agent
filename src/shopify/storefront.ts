@@ -51,8 +51,11 @@ export async function storefrontGraphql<T>(env: Env, query: string, variables?: 
   return body.data;
 }
 
+/** Force English + India (INR) on every Storefront read so PDPs match checkout locale. */
+const IN_CONTEXT = "@inContext(country: IN, language: EN)";
+
 const PRODUCT_BY_HANDLE = `
-  query ProductByHandle($handle: String!) {
+  query ProductByHandle($handle: String!) ${IN_CONTEXT} {
     product(handle: $handle) {
       id
       handle
@@ -89,7 +92,7 @@ export interface BrandProductSummary {
 }
 
 const PRODUCTS_BY_QUERY = `
-  query ProductsByQuery($query: String!, $first: Int!) {
+  query ProductsByQuery($query: String!, $first: Int!) ${IN_CONTEXT} {
     products(first: $first, query: $query, sortKey: CREATED_AT, reverse: true) {
       nodes {
         handle

@@ -141,13 +141,18 @@
     }`;
   const PAYLOAD = `cart { ${CART_FIELDS} } userErrors { field message code }`;
 
+  // @inContext locks checkout to English + India (INR); without it Shopify picks the
+  // buyer's browser locale and shipping rates show up in Hindi on this store.
+  const CTX = "@inContext(country: IN, language: EN)";
   const Q = {
-    get: `query Cart($id: ID!) { cart(id: $id) { ${CART_FIELDS} } }`,
-    create: `mutation CartCreate($lines: [CartLineInput!]) { cartCreate(input: { lines: $lines }) { ${PAYLOAD} } }`,
-    add: `mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) { cartLinesAdd(cartId: $cartId, lines: $lines) { ${PAYLOAD} } }`,
-    update: `mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) { cartLinesUpdate(cartId: $cartId, lines: $lines) { ${PAYLOAD} } }`,
-    remove: `mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) { cartLinesRemove(cartId: $cartId, lineIds: $lineIds) { ${PAYLOAD} } }`,
+    get: `query Cart($id: ID!) ${CTX} { cart(id: $id) { ${CART_FIELDS} } }`,
+    create: `mutation CartCreate($input: CartInput!) ${CTX} { cartCreate(input: $input) { ${PAYLOAD} } }`,
+    add: `mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) ${CTX} { cartLinesAdd(cartId: $cartId, lines: $lines) { ${PAYLOAD} } }`,
+    update: `mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) ${CTX} { cartLinesUpdate(cartId: $cartId, lines: $lines) { ${PAYLOAD} } }`,
+    remove: `mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) ${CTX} { cartLinesRemove(cartId: $cartId, lineIds: $lineIds) { ${PAYLOAD} } }`,
   };
+
+  const cartCreateInput = (lines) => ({ lines, buyerIdentity: { countryCode: "IN" } });
 
   function cartFrom(data) {
     const payload = Object.values(data)[0];
@@ -218,7 +223,7 @@
         storage.clear();
       }
     }
-    cart = cartFrom(await storefront(Q.create, { lines }));
+    cart = cartFrom(await storefront(Q.create, { input: cartCreateInput(lines) }));
     storage.set(cart.id);
     return cart;
   }
@@ -579,7 +584,7 @@
       withBusy(buyBtn, async () => {
         try {
           const data = await storefront(Q.create, {
-            lines: [{ merchandiseId: current.id, quantity: clampQty(qtyInput.value) }],
+            input: cartCreateInput([{ merchandiseId: current.id, quantity: clampQty(qtyInput.value) }]),
           });
           window.location.href = withCheckoutChannel(cartFrom(data).checkoutUrl);
           return "keep-busy";
