@@ -1,0 +1,15 @@
+# secrets
+.dev.vars
+.env
+.env.*
+!.dev.vars.example
+
+# deps / build
+node_modules/
+dist/
+.wrangler/
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.log

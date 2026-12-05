@@ -1,0 +1,51 @@
+/**
+ * Wrangler configuration: https://developers.cloudflare.com/workers/wrangler/configuration/
+ * Secrets (Shopify credentials etc.) are NOT listed here. Locally they come from .dev.vars;
+ * in production set them with `wrangler secret put <NAME>`. See .dev.vars.example.
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "brandforge",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"observability": {
+		"enabled": true,
+		"traces": {
+			"enabled": true
+		}
+	},
+	// Brand schemas, PDP configs, cached Shopify admin token.
+	"kv_namespaces": [
+		{
+			"binding": "BRANDS",
+			// Paste the id printed by `npx wrangler kv namespace create BRANDS`.
+			"id": "26d9384164c4428e99699c955840274f",
+			"remote": true
+		}
+	],
+	// Generated images, served at /img/*.
+	"r2_buckets": [
+		{
+			"binding": "IMAGES",
+			"bucket_name": "brandforge-images",
+			"remote": true
+		}
+	],
+	// Workers AI (FLUX.2 image generation).
+	// Always remote, even in `wrangler dev` (needs `wrangler login`).
+	"ai": {
+		"binding": "AI",
+		"remote": true
+	},
+	// Non-secret config. .dev.vars overrides these locally.
+	"vars": {
+		"SHOPIFY_API_VERSION": "2026-10",
+		"IMAGE_PROVIDER": "workers-ai",
+		"PUBLIC_BASE_URL": "https://brandforge.msc-test.workers.dev",
+		"SHOPIFY_STORE_DOMAIN": "msc-test-sj.myshopify.com",
+		"SHOPIFY_PUBLICATION_ID": "gid://shopify/Publication/322161967424"
+	}
+}

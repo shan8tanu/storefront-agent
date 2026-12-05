@@ -1,0 +1,15 @@
+# Copy to .dev.vars and fill in. Never commit .dev.vars.
+# Production: `npx wrangler secret put <NAME>` for each secret below.
+# SHOPIFY_API_VERSION and IMAGE_PROVIDER also have defaults in wrangler.jsonc "vars";
+# don't `secret put` those unless you remove them from wrangler.jsonc first.
+
+SHOPIFY_STORE_DOMAIN=
+SHOPIFY_CLIENT_ID=
+SHOPIFY_CLIENT_SECRET=
+SHOPIFY_STOREFRONT_TOKEN=
+SHOPIFY_API_VERSION=
+SHOPIFY_PUBLICATION_ID=
+IMAGE_PROVIDER=
+PUBLIC_BASE_URL=
+# Optional, only if IMAGE_PROVIDER=fal
+FAL_KEY=
